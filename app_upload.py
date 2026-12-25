@@ -31,6 +31,15 @@ def fix_name(page, row: dict, name: str) -> None:
     page.locator("video[data-id]").wait_for(timeout=30000)      # lưu xong app chuyển sang màn hình xem
 
 
+def unselect(page) -> None:
+    """25/12: app tự chọn hết video và nạp sẵn vào bộ nhớ ("Đang chuẩn bị 8 video") → trang ẩn bị sập lúc đăng.
+    Bấm "Bỏ chọn" để dừng nạp (chỉ bỏ dấu tick, không xoá gì)."""
+    try:
+        page.get_by_text("Bỏ chọn", exact=True).first.click(timeout=6000)
+    except Exception:
+        pass                                    # không có video nào đang được chọn
+
+
 def upload(url: str, video: Path, name: str, wait_s: int) -> str:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -38,6 +47,7 @@ def upload(url: str, video: Path, name: str, wait_s: int) -> str:
             page = b.new_page(locale="vi-VN", viewport={"width": 480, "height": 900})
             page.goto(url, wait_until="domcontentloaded", timeout=60000)
             page.locator('[data-viec="them"]').wait_for(timeout=30000)
+            unselect(page)
             if find(page, video.name):
                 return "da_co"
             page.locator("#o-them").set_input_files(str(video))

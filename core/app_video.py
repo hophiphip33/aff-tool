@@ -17,6 +17,7 @@ from core.config import ROOT, load_config
 from core.errors import UserError
 
 MAX_MB = 100          # giới hạn mỗi video của app
+MAX_NAME = 60         # tên dài làm caption khó đọc
 WAIT_S = 600          # mạng chậm: chờ gửi tối đa 10 phút
 
 
@@ -36,6 +37,13 @@ def _run(args: list[str]) -> str:
     return (r.stdout + b"\n" + r.stderr).decode("utf-8", "replace")
 
 
+def clean_name(name: str) -> str:
+    """Gọn khoảng trắng, hạ chữ nếu viết hoa hết, quá dài thì cắt ở ranh giới từ (không cắt giữa chữ)."""
+    name = " ".join(name.split())
+    name = name.capitalize() if name.isupper() else name
+    return name if len(name) <= MAX_NAME else name[:MAX_NAME + 1].rsplit(" ", 1)[0].rstrip(" ,-–")
+
+
 def upload(video: Path | str, name: str = "", base: str | None = None) -> str:
     """Đăng 1 video. name = tên sản phẩm có dấu (app tự đoán từ tên file thì hay sai dấu).
     Trả về 'moi' (vừa đăng) hoặc 'da_co' (app đã có video này)."""
@@ -47,8 +55,7 @@ def upload(video: Path | str, name: str = "", base: str | None = None) -> str:
         raise UserError(f"Không thấy file {video}")
     if video.stat().st_size > MAX_MB * 1048576:
         raise UserError(f"Video lớn hơn {MAX_MB} MB, app không nhận.")
-    name = " ".join(name.split())[:200]
-    name = name.capitalize() if name.isupper() else name
+    name = clean_name(name)
     try:
         out = _run([base, str(video), "--name", name, "--wait", str(WAIT_S)])
     except subprocess.TimeoutExpired as e:

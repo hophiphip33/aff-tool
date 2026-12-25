@@ -186,7 +186,7 @@ def guess_color(job: dict, img: Path | None) -> str:
 def short_description(job: dict) -> str:
     """Mô tả ngắn từ tên sản phẩm: bỏ size, cân nặng, mã hàng, câu quảng cáo."""
     name = (job.get("san_pham") or {}).get("product_name", "") or "sản phẩm"
-    name = re.sub(r"^[\s|]*([\[\(【][^\]\)】]*[\]\)】][\s|]*)+", "", name)   # bỏ mã đầu tên: "[BN18] ", "| TT GARMENT |"
+    name = re.sub(r"^[\s|]*([\[\(【{][^\]\)】}]*[\]\)】}][\s|]*)+", "", name)   # bỏ mã đầu tên: "[BN18] ", "| TT GARMENT |"
     name = re.sub(r"^\s*\|[^|]*\|\s*", "", name)
     s = re.split(r"[.|,\[\]【】]", name)[0]
     s = re.sub(r"\b(từ\s*)?\d+\s*[-–]\s*\d+\s*(kg|tuổi|t)\b", " ", s, flags=re.I)

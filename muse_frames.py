@@ -91,6 +91,17 @@ def new_image_after(page, sent: str) -> str | None:
     return names[-1] if names else None
 
 
+def reload_chat(page) -> None:
+    """25/12: kết nối của trang Muse có lúc bị treo (ô ảnh 'Không tìm thấy hình ảnh', chờ mãi không về):
+    chỉ tải lại trang mới tải tiếp được. Không nhắn gì nên không tốn lượt."""
+    try:
+        page.reload(wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(10000)
+        mg.dismiss_popups(page)
+    except Exception as e:
+        print("  Tải lại trang Muse chưa được:", str(e).splitlines()[0][:80])
+
+
 def download_new_image(page, out: Path, skip: set[str], sent: str, tries: int = 4) -> Path | None:
     """Thử vài lần (ô ảnh/ảnh có thể hiện chậm vài giây sau khi Muse báo xong)."""
     for t in range(tries):
@@ -163,6 +174,9 @@ def wait_image(page, out: Path, files: list[Path], timeout_min: int, auto_reply:
         reply = mg.last_reply(page)
         kind = mg.classify_reply((mg.reply_after(page, sent) if sent else "") or reply[-300:])
         (out / f"muse_tra_loi_{i + 1}.txt").write_text(reply, encoding="utf-8")
+        if sent and mg.unsent(mg.reply_after(page, sent)):
+            print(mg.SEND_FAIL_MSG)
+            return None
         print(f"  Muse chưa trả ảnh mới ({kind}): ...{reply[-200:]}")
         if mg.stop_msg(kind):
             print(mg.stop_msg(kind))
@@ -170,9 +184,10 @@ def wait_image(page, out: Path, files: list[Path], timeout_min: int, auto_reply:
         if kind == "da_xong":
             # Muse báo đã xong nhưng ảnh chưa tải về được (mạng chậm, "Không tìm thấy hình ảnh"):
             # KHÔNG nhắn gì (nhắn là tốn lượt), chỉ chờ rồi tải lại
-            for w in (60, 120, 180):
+            for w in (10, 60, 120, 180):
                 print(f"  Muse báo đã xong nhưng chưa tải được ảnh, chờ {w}s rồi tải lại...")
                 page.wait_for_timeout(w * 1000)
+                reload_chat(page)
                 img = download_new_image(page, out, skip, sent, tries=2)
                 if img:
                     return img

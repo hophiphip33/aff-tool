@@ -36,6 +36,12 @@ class TestAppVideo(unittest.TestCase):
         self.assertEqual(args[:4], [URL, str(self.v), "--name", "Áo nỉ nam"])     # tên viết hoa hết thì hạ xuống
         self.assertEqual(self._up("KET_QUA: da_co")[0], "da_co")
 
+    def test_ten_dai_khong_cat_giua_chu(self):
+        dai = "Áo khoác gió Bomber QUỶ NAM NỮ HOA HỒNG 2 lớp chất liệu gió cao cấp 4 MÀU cản gi"
+        ngan = av.clean_name(dai)
+        self.assertLessEqual(len(ngan), av.MAX_NAME)
+        self.assertTrue(dai.startswith(ngan + " "))
+
     def test_loi_thi_bao_ly_do(self):
         with self.assertRaisesRegex(UserError, "^Kho đầy$"):
             self._up("KET_QUA: loi Kho đầy")

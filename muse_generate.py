@@ -452,6 +452,13 @@ def send_failed(page, before: int, wait_s: int = 90) -> bool:
     return False
 
 
+def unsent(after: str) -> bool:
+    """25/12: dòng 'Không xác nhận là đã gửi' có khi hiện MUỘN hơn 90s → tool tưởng Muse hỏi lại, nhắn "Đồng ý",
+    Muse hiểu là làm tiếp sản phẩm TRƯỚC → video sai sản phẩm. `after` = phần chat nằm sau tin vừa gửi:
+    mở đầu bằng dòng báo lỗi nghĩa là chính tin đó chưa tới Muse."""
+    return " ".join((after or "").split()).lower().startswith(SEND_FAIL.lower())
+
+
 def send_message(page, text: str) -> None:
     dismiss_popups(page)
     box = page.get_by_role("textbox", name="Nhắn tin")
@@ -492,7 +499,25 @@ def _video_from_blob(el) -> bytes | None:
     return data if len(data) > 100_000 else None
 
 
-def download_named(page, out: Path, name: str, tries: int = 5) -> bool:   # 22/12: blob tải chậm, lần 1-3 hay hụt
+def _video_from_viewer(page, el, wait_s: int = 180) -> bytes | None:
+    """25/12: Muse không nạp sẵn video trong chat nữa (khối chỉ có ảnh bìa, data-hatch-video-ready="false"); bấm vào
+    khối thì cửa sổ xem to mới tải video (~20 MB, thường 20-60 giây; có lúc kết nối bị treo, chờ 15 phút vẫn không về). Mở đúng khối đó, đọc blob rồi đóng lại."""
+    import base64
+    el.click(timeout=8000)
+    try:
+        v = page.locator("[role=dialog] video").first
+        for _ in range(wait_s):
+            page.wait_for_timeout(1000)
+            if v.count() and (v.evaluate("v => v.duration") or 0) > 1:
+                data = base64.b64decode(v.evaluate(BLOB_JS))
+                return data if len(data) > 100_000 and data[4:8] == b"ftyp" else None
+        return None
+    finally:
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(1000)
+
+
+def download_named(page, out: Path, name: str, tries: int = 4) -> bool:   # 25/12: mỗi lần chờ tới 3 phút
     """Tải đúng khối video có tên `name` vào clip_01.mp4: đọc blob của thẻ <video> trong khối; không được thì
     menu 'Lựa chọn khác' → 'Tải xuống' ngay sau khối đó."""
     def is_old(data: bytes) -> bool:
@@ -504,6 +529,10 @@ def download_named(page, out: Path, name: str, tries: int = 5) -> bool:   # 22/1
 
     for attempt in range(tries):
         try:
+            if attempt:      # 25/12: kết nối của trang bị treo → chỉ tải lại trang mới tải tiếp được video
+                page.reload(wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(10000)
+                dismiss_popups(page)
             el = page.get_by_role("img", name=name, exact=True)
             if el.count() == 0:
                 el = page.get_by_role("button", name=re.compile(re.escape(name)))
@@ -514,6 +543,11 @@ def download_named(page, out: Path, name: str, tries: int = 5) -> bool:   # 22/1
                 data = _video_from_blob(el)
             except Exception:
                 data = None
+            if not data:
+                try:
+                    data = _video_from_viewer(page, el)
+                except Exception as e:
+                    print(f"  - mở video to chưa đọc được: {str(e).splitlines()[0][:90]}")
             if data and is_old(data):
                 return False
             if data:
@@ -572,6 +606,9 @@ def wait_and_answer(page, out: Path, timeout_min: int, auto_reply: int, known: s
         reply = last_reply(page)
         kind = classify_reply((reply_after(page, sent) if sent else "") or reply[-300:])
         (out / f"muse_tra_loi_{i + 1}.txt").write_text(reply, encoding="utf-8")
+        if sent and unsent(reply_after(page, sent)):
+            print(SEND_FAIL_MSG)
+            return 0
         snapshot(page, out, f"muse_tra_loi_{i + 1}")
         if names and kind not in ("het_luot", "khu_vuc", "tu_choi"):
             # 22/12: video ĐÃ có sau tin nhắn, chỉ tải hụt → tool cũ nhắn "Đồng ý" làm Muse tạo thêm video (tốn lượt)
