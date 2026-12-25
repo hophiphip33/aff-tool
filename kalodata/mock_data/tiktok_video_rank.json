@@ -1,0 +1,690 @@
+{
+  "success": true,
+  "data": null,
+  "by_id": {
+    "9000000000000000001": [
+      {
+        "video_id": "000100",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 19080000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000101",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 38160000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000102",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c0",
+        "views": 120000,
+        "revenue": 57240000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000103",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c1",
+        "views": 160000,
+        "revenue": 76320000,
+        "digg_count": 300
+      }
+    ],
+    "9000000000000000002": [
+      {
+        "video_id": "000200",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c2",
+        "views": 40000,
+        "revenue": 30960000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000201",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c3",
+        "views": 80000,
+        "revenue": 61920000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000202",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c0",
+        "views": 120000,
+        "revenue": 92880000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000203",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c1",
+        "views": 160000,
+        "revenue": 123840000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "000204",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c2",
+        "views": 200000,
+        "revenue": 154800000,
+        "digg_count": 400
+      }
+    ],
+    "9000000000000000003": [
+      {
+        "video_id": "000300",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 15120000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000301",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 30240000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000302",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c3",
+        "views": 120000,
+        "revenue": 45360000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000303",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c4",
+        "views": 160000,
+        "revenue": 60480000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "000304",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c0",
+        "views": 200000,
+        "revenue": 75600000,
+        "digg_count": 400
+      },
+      {
+        "video_id": "000305",
+        "video_title": "video giả 5",
+        "belonged_creator_id": "c1",
+        "views": 240000,
+        "revenue": 90720000,
+        "digg_count": 500
+      }
+    ],
+    "9000000000000000004": [
+      {
+        "video_id": "000400",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c4",
+        "views": 40000,
+        "revenue": 39840000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000401",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c5",
+        "views": 80000,
+        "revenue": 79680000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000402",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c0",
+        "views": 120000,
+        "revenue": 119520000,
+        "digg_count": 200
+      }
+    ],
+    "9000000000000000005": [
+      {
+        "video_id": "000500",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c0",
+        "views": 40000,
+        "revenue": 5560000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000501",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c1",
+        "views": 80000,
+        "revenue": 11120000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000502",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c2",
+        "views": 120000,
+        "revenue": 16680000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000503",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c3",
+        "views": 160000,
+        "revenue": 22240000,
+        "digg_count": 300
+      }
+    ],
+    "9000000000000000006": [
+      {
+        "video_id": "000600",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c2",
+        "views": 3000,
+        "revenue": 801000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000601",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c3",
+        "views": 6000,
+        "revenue": 1602000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000602",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c4",
+        "views": 9000,
+        "revenue": 2403000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000603",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c5",
+        "views": 12000,
+        "revenue": 3204000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "000604",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c6",
+        "views": 15000,
+        "revenue": 4005000,
+        "digg_count": 400
+      }
+    ],
+    "9000000000000000007": [
+      {
+        "video_id": "000700",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c4",
+        "views": 40000,
+        "revenue": 47760000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000701",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c5",
+        "views": 80000,
+        "revenue": 95520000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000702",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c6",
+        "views": 120000,
+        "revenue": 143280000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000703",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c7",
+        "views": 160000,
+        "revenue": 191040000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "000704",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c8",
+        "views": 200000,
+        "revenue": 238800000,
+        "digg_count": 400
+      },
+      {
+        "video_id": "000705",
+        "video_title": "video giả 5",
+        "belonged_creator_id": "c0",
+        "views": 240000,
+        "revenue": 286560000,
+        "digg_count": 500
+      }
+    ],
+    "9000000000000000008": [
+      {
+        "video_id": "000800",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c6",
+        "views": 40000,
+        "revenue": 13520000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000801",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c7",
+        "views": 80000,
+        "revenue": 27040000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000802",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c8",
+        "views": 120000,
+        "revenue": 40560000,
+        "digg_count": 200
+      }
+    ],
+    "9000000000000000009": [
+      {
+        "video_id": "000900",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 41440000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "000901",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c0",
+        "views": 80000,
+        "revenue": 82880000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "000902",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c1",
+        "views": 120000,
+        "revenue": 124320000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "000903",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c0",
+        "views": 160000,
+        "revenue": 165760000,
+        "digg_count": 300
+      }
+    ],
+    "9000000000000000010": [
+      {
+        "video_id": "001000",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 7160000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001001",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 14320000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001002",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c0",
+        "views": 120000,
+        "revenue": 21480000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001003",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c1",
+        "views": 160000,
+        "revenue": 28640000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "001004",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c2",
+        "views": 200000,
+        "revenue": 35800000,
+        "digg_count": 400
+      }
+    ],
+    "9000000000000000011": [
+      {
+        "video_id": "001100",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 14280000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001101",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 28560000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001102",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c3",
+        "views": 120000,
+        "revenue": 42840000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001103",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c0",
+        "views": 160000,
+        "revenue": 57120000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "001104",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c1",
+        "views": 200000,
+        "revenue": 71400000,
+        "digg_count": 400
+      },
+      {
+        "video_id": "001105",
+        "video_title": "video giả 5",
+        "belonged_creator_id": "c2",
+        "views": 240000,
+        "revenue": 85680000,
+        "digg_count": 500
+      }
+    ],
+    "9000000000000000012": [
+      {
+        "video_id": "001200",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c4",
+        "views": 40000,
+        "revenue": 23760000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001201",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c0",
+        "views": 80000,
+        "revenue": 47520000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001202",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c1",
+        "views": 120000,
+        "revenue": 71280000,
+        "digg_count": 200
+      }
+    ],
+    "9000000000000000013": [
+      {
+        "video_id": "001300",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 6320000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001301",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 12640000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001302",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c3",
+        "views": 120000,
+        "revenue": 18960000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001303",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c4",
+        "views": 160000,
+        "revenue": 25280000,
+        "digg_count": 300
+      }
+    ],
+    "9000000000000000014": [
+      {
+        "video_id": "001400",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c0",
+        "views": 40000,
+        "revenue": 15840000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001401",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c1",
+        "views": 80000,
+        "revenue": 31680000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001402",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c2",
+        "views": 120000,
+        "revenue": 47520000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001403",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c3",
+        "views": 160000,
+        "revenue": 63360000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "001404",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c4",
+        "views": 200000,
+        "revenue": 79200000,
+        "digg_count": 400
+      }
+    ],
+    "9000000000000000015": [
+      {
+        "video_id": "001500",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c1",
+        "views": 40000,
+        "revenue": 5960000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001501",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c2",
+        "views": 80000,
+        "revenue": 11920000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001502",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c3",
+        "views": 120000,
+        "revenue": 17880000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001503",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c4",
+        "views": 160000,
+        "revenue": 23840000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "001504",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c5",
+        "views": 200000,
+        "revenue": 29800000,
+        "digg_count": 400
+      },
+      {
+        "video_id": "001505",
+        "video_title": "video giả 5",
+        "belonged_creator_id": "c6",
+        "views": 240000,
+        "revenue": 35760000,
+        "digg_count": 500
+      }
+    ],
+    "9000000000000000016": [
+      {
+        "video_id": "001600",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c4",
+        "views": 40000,
+        "revenue": 14280000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001601",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c5",
+        "views": 80000,
+        "revenue": 28560000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001602",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c6",
+        "views": 120000,
+        "revenue": 42840000,
+        "digg_count": 200
+      }
+    ],
+    "9000000000000000017": [
+      {
+        "video_id": "001700",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c9",
+        "views": 40000,
+        "revenue": 69360000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001701",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c0",
+        "views": 80000,
+        "revenue": 138720000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001702",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c1",
+        "views": 120000,
+        "revenue": 208080000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001703",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c2",
+        "views": 160000,
+        "revenue": 277440000,
+        "digg_count": 300
+      }
+    ],
+    "9000000000000000018": [
+      {
+        "video_id": "001800",
+        "video_title": "video giả 0",
+        "belonged_creator_id": "c0",
+        "views": 40000,
+        "revenue": 5520000,
+        "digg_count": 0
+      },
+      {
+        "video_id": "001801",
+        "video_title": "video giả 1",
+        "belonged_creator_id": "c1",
+        "views": 80000,
+        "revenue": 11040000,
+        "digg_count": 100
+      },
+      {
+        "video_id": "001802",
+        "video_title": "video giả 2",
+        "belonged_creator_id": "c0",
+        "views": 120000,
+        "revenue": 16560000,
+        "digg_count": 200
+      },
+      {
+        "video_id": "001803",
+        "video_title": "video giả 3",
+        "belonged_creator_id": "c1",
+        "views": 160000,
+        "revenue": 22080000,
+        "digg_count": 300
+      },
+      {
+        "video_id": "001804",
+        "video_title": "video giả 4",
+        "belonged_creator_id": "c0",
+        "views": 200000,
+        "revenue": 27600000,
+        "digg_count": 400
+      }
+    ]
+  }
+}

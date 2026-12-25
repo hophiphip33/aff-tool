@@ -1,0 +1,46 @@
+{
+  "MODELS_DIR": "G:/My Drive/AI_Models",
+  "JOBS_DIR": "jobs",
+  "KALODATA": {
+    "region": "VN",
+    "language": "vi-VN",
+    "currency": "VND"
+  },
+  "CREDIT_TOI_DA_MOI_LAN": 3,
+  "FFMPEG_DIR": "C:/ffmpeg/bin",
+  "VIDEO_OUT_DIR": "G:/My Drive/AI_Videos",
+  "TIM_WIN": {
+    "top_deep": 8,
+    "so_video_toi_da": 10,
+    "view_toi_thieu": 5000,
+    "ty_le_chuyen_doi_mac_dinh": 0.002,
+    "ty_le_hoan_mac_dinh": 0.1,
+    "file_ty_le_hoan": "data/ty_le_hoan.csv",
+    "he_so_set": 1.15,
+    "tu_set": [
+      "set",
+      "bộ",
+      "combo",
+      "anh em",
+      "gia đình"
+    ],
+    "diem_shop_toi_thieu": 4.5,
+    "so_danh_gia_shop_toi_thieu": 50,
+    "so_danh_gia_sp_toi_thieu": 10,
+    "so_danh_gia_co_anh_toi_thieu": 3,
+    "dang_len_tang_truong_toi_thieu": 100,
+    "dang_len_creator_toi_da": 10,
+    "credit_moi_lan": [
+      0.2,
+      0.4
+    ]
+  },
+  "AUTO": {
+    "mau_hinh_anh": "hinh_anh_chan_that_da_toc.txt",
+    "mau_hanh_dong": null,
+    "video_mau": "street_oversize_ngau.mp4",
+    "provider": "muse",
+    "nhom_nen": "street",
+    "boi_canh": "goc:street_03.jpg"
+  }
+}
