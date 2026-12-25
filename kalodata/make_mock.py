@@ -103,7 +103,7 @@ def main() -> None:
             "video_revenue": round(revenue * (0.3 + (int(pid[-1]) % 6) / 10)),
             "launch_date": launch, "seller_name": "Shop giả " + pid[-2:],
             "seller_id": SHOPS[int(pid[-2:]) % len(SHOPS)][0],
-            "master_image_url": str(img),
+            "master_image_url": f"images/{img.name}",      # tương đối với mock_data/: máy nào cũng dùng được
         })
     (MOCK_DIR / "tiktok_product_rank.json").write_text(
         json.dumps({"success": True, "data": rows}, ensure_ascii=False, indent=2), encoding="utf-8")

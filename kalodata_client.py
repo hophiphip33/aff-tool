@@ -87,7 +87,12 @@ class KalodataClient:
             for k in ("product_id", "shop_id"):
                 if body and str(body.get(k)) in by_id:
                     return by_id[str(body[k])]
-            return env.get("data")
+            data = env.get("data")
+            for r in data if isinstance(data, list) else []:      # ảnh giả ghi đường dẫn tương đối
+                u = r.get("master_image_url") or ""
+                if u.startswith("images/"):
+                    r["master_image_url"] = str(self.mock_dir / u)
+            return data
         self.calls += 1
 
         wait = self.min_interval - (time.time() - self._last)

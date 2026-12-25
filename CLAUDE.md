@@ -441,6 +441,11 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - Kết quả `AI_Videos/2026-11-30/2038_..._10s.mp4`: toàn thân và giày thấy suốt 10s, máy đứng yên, đúng động tác (đút túi, chỉnh cổ áo, gãi đầu), tóc và nền giữ nguyên. Áo gile đúng màu olive, có mũ và khóa kéo, nhưng khóa kéo kín thay vì nửa ngực, túi nắp không rõ.
 - Cả 6 giai đoạn của bản yêu cầu đã xong. Việc còn mở: chạy Kalodata thật và Muse qua giao diện, thêm `ANTHROPIC_API_KEY`, sửa tóc nửa sau của video Muse v3.
 
+## Hai máy và App Video AI (25/12)
+- **Hai máy dùng chung code** qua GitHub riêng tư `hophiphip33/aff-tool`, tự đồng bộ 1 tiếng/lần (`dong_bo.ps1`, lịch Windows "Dong bo aff_tool"; bấm tay: `dong_bo_ngay.bat`). `jobs/`, `.env`, `.venv`, `.muse_profile*`, `cache/` KHÔNG đồng bộ. Vì vậy không ghi cứng đường dẫn thư mục tool trong code hay dữ liệu.
+- **Người dùng yêu cầu: video xong thì tự đăng lên https://app-video-ai.pages.dev/** (app mở bằng điện thoại để đăng TikTok). `config.json` → `APP_VIDEO_URL` (để trống = tắt). `auto._finish` → `post_to_app` → `core/app_video.py` → `app_upload.py` (Playwright, Python hệ thống, bấm nút "+ Thêm video" rồi sửa tên có dấu). App trả 403 khi gửi thẳng từ chương trình ngoài: không giả mạo yêu cầu để lách. Lỗi đăng không làm hỏng video trên Drive. Đăng tay: `python -m core.app_video "<file.mp4>"`. Chưa đăng bản cắt ghép. Đã thử thật với 2 video.
+- Máy mới: Python 3.14; Playwright + Chromium cài ở Python hệ thống. Ảnh trong `kalodata/mock_data` giờ ghi đường dẫn tương đối.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**

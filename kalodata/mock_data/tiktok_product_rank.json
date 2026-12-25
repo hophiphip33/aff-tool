@@ -13,7 +13,7 @@
       "launch_date": "2026-10-01",
       "seller_name": "Shop giả 01",
       "seller_id": "7000000000000000002",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000001.jpg"
+      "master_image_url": "images/9000000000000000001.jpg"
     },
     {
       "product_id": "9000000000000000002",
@@ -27,7 +27,7 @@
       "launch_date": "2026-10-20",
       "seller_name": "Shop giả 02",
       "seller_id": "7000000000000000003",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000002.jpg"
+      "master_image_url": "images/9000000000000000002.jpg"
     },
     {
       "product_id": "9000000000000000003",
@@ -41,7 +41,7 @@
       "launch_date": "2026-09-15",
       "seller_name": "Shop giả 03",
       "seller_id": "7000000000000000004",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000003.jpg"
+      "master_image_url": "images/9000000000000000003.jpg"
     },
     {
       "product_id": "9000000000000000004",
@@ -55,7 +55,7 @@
       "launch_date": "2026-10-05",
       "seller_name": "Shop giả 04",
       "seller_id": "7000000000000000001",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000004.jpg"
+      "master_image_url": "images/9000000000000000004.jpg"
     },
     {
       "product_id": "9000000000000000005",
@@ -69,7 +69,7 @@
       "launch_date": "2026-08-01",
       "seller_name": "Shop giả 05",
       "seller_id": "7000000000000000002",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000005.jpg"
+      "master_image_url": "images/9000000000000000005.jpg"
     },
     {
       "product_id": "9000000000000000006",
@@ -83,7 +83,7 @@
       "launch_date": "2026-07-10",
       "seller_name": "Shop giả 06",
       "seller_id": "7000000000000000003",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000006.jpg"
+      "master_image_url": "images/9000000000000000006.jpg"
     },
     {
       "product_id": "9000000000000000007",
@@ -97,7 +97,7 @@
       "launch_date": "2026-10-12",
       "seller_name": "Shop giả 07",
       "seller_id": "7000000000000000004",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000007.jpg"
+      "master_image_url": "images/9000000000000000007.jpg"
     },
     {
       "product_id": "9000000000000000008",
@@ -111,7 +111,7 @@
       "launch_date": "2026-10-02",
       "seller_name": "Shop giả 08",
       "seller_id": "7000000000000000001",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000008.jpg"
+      "master_image_url": "images/9000000000000000008.jpg"
     },
     {
       "product_id": "9000000000000000009",
@@ -125,7 +125,7 @@
       "launch_date": "2026-09-20",
       "seller_name": "Shop giả 09",
       "seller_id": "7000000000000000002",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000009.jpg"
+      "master_image_url": "images/9000000000000000009.jpg"
     },
     {
       "product_id": "9000000000000000010",
@@ -139,7 +139,7 @@
       "launch_date": "2026-09-01",
       "seller_name": "Shop giả 10",
       "seller_id": "7000000000000000003",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000010.jpg"
+      "master_image_url": "images/9000000000000000010.jpg"
     },
     {
       "product_id": "9000000000000000011",
@@ -153,7 +153,7 @@
       "launch_date": "2026-06-01",
       "seller_name": "Shop giả 11",
       "seller_id": "7000000000000000004",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000011.jpg"
+      "master_image_url": "images/9000000000000000011.jpg"
     },
     {
       "product_id": "9000000000000000012",
@@ -167,7 +167,7 @@
       "launch_date": "2026-05-01",
       "seller_name": "Shop giả 12",
       "seller_id": "7000000000000000001",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000012.jpg"
+      "master_image_url": "images/9000000000000000012.jpg"
     },
     {
       "product_id": "9000000000000000013",
@@ -181,7 +181,7 @@
       "launch_date": "2026-09-25",
       "seller_name": "Shop giả 13",
       "seller_id": "7000000000000000002",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000013.jpg"
+      "master_image_url": "images/9000000000000000013.jpg"
     },
     {
       "product_id": "9000000000000000014",
@@ -195,7 +195,7 @@
       "launch_date": "2026-10-08",
       "seller_name": "Shop giả 14",
       "seller_id": "7000000000000000003",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000014.jpg"
+      "master_image_url": "images/9000000000000000014.jpg"
     },
     {
       "product_id": "9000000000000000015",
@@ -209,7 +209,7 @@
       "launch_date": "2026-11-05",
       "seller_name": "Shop giả 15",
       "seller_id": "7000000000000000004",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000015.jpg"
+      "master_image_url": "images/9000000000000000015.jpg"
     },
     {
       "product_id": "9000000000000000016",
@@ -223,7 +223,7 @@
       "launch_date": "2026-08-20",
       "seller_name": "Shop giả 16",
       "seller_id": "7000000000000000001",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000016.jpg"
+      "master_image_url": "images/9000000000000000016.jpg"
     },
     {
       "product_id": "9000000000000000017",
@@ -237,7 +237,7 @@
       "launch_date": "2026-10-25",
       "seller_name": "Shop giả 17",
       "seller_id": "7000000000000000002",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000017.jpg"
+      "master_image_url": "images/9000000000000000017.jpg"
     },
     {
       "product_id": "9000000000000000018",
@@ -251,7 +251,7 @@
       "launch_date": "2026-11-10",
       "seller_name": "Shop giả 18",
       "seller_id": "7000000000000000003",
-      "master_image_url": "C:\\aff_tool\\kalodata\\mock_data\\images\\9000000000000000018.jpg"
+      "master_image_url": "images/9000000000000000018.jpg"
     }
   ]
 }

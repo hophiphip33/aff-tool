@@ -583,6 +583,22 @@ def delete_local_videos(job_id: str, clips_dir: Path | None = None) -> tuple[int
     return n, size
 
 
+def post_to_app(job: dict, dest: Path) -> str:
+    """25/12 người dùng yêu cầu: video xong thì đăng lên App Video AI để mở bằng điện thoại. Trả về dòng thông báo
+    ('' nếu chưa cài địa chỉ app hoặc là dữ liệu giả). Lỗi đăng không làm hỏng video trên Drive."""
+    from core import app_video as av
+    base = av.app_url(load_config())
+    if not base or job.get("du_lieu_gia"):
+        return ""
+    try:
+        kq = av.upload(dest, short_description(job), base)
+        return f"📱 {'Đã đăng lên' if kq == 'moi' else 'Đã có sẵn trên'} app: {base}"
+    except Exception as e:
+        log_exception("app_video", e)
+        return (f"⚠️ Chưa đăng được lên app ({e}). Video trên Drive vẫn đủ. "
+                f'Đăng lại: `python -m core.app_video "{dest}"`')
+
+
 def _finish(job_id: str, job: dict):
     yield "3/4 Xuất video (1080x1920, 30fps, bỏ tiếng)...", None
     j = load_job(job_id)
@@ -597,8 +613,10 @@ def _finish(job_id: str, job: dict):
         n, size = delete_local_videos(job_id)   # cắt ghép đọc bản trên Drive nên xoá ngay được
         if n:
             yield f"🧹 Đã xoá {n} video trên máy ({size / 2**20:.0f} MB); bản trên Drive giữ nguyên.", None
-    cg = None
-    hanger = ((load_job(job_id).get("dau_ra") or {}).get("tao_clip") or {}).get("cach") == TREO
+    line = post_to_app(load_job(job_id), dest)
+    if line:
+        yield line, None
+    hanger =((load_job(job_id).get("dau_ra") or {}).get("tao_clip") or {}).get("cach") == TREO
     if CAT_GHEP and not hanger:      # cắt ghép dựa vào mặt/góc người: không dùng cho video treo sản phẩm
         start_cat_ghep(job_id, dest)
         yield ("➕ Đang cắt ghép bản Douyin **chạy nền** (khoảng 1 phút), tool không chờ: lưu cùng thư mục "
