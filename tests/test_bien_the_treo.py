@@ -36,6 +36,19 @@ class TestBienTheTreo(unittest.TestCase):
             with self.assertRaises(Exception):
                 f("Áo", "khong_co")
 
+    def test_close_scene(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "a.jpg"
+            im = Image.new("RGB", (90, 160), "white")
+            im.paste("black", (0, 0, 90, 10))              # "thanh treo" ở mép trên
+            im.save(src)
+            top = Image.open(fr.close_scene(src, Path(d) / "k", "ao_khoac"))
+            self.assertEqual(top.size, (90, 160))
+            self.assertLess(sum(top.getpixel((45, 3))), 200)       # đồ treo: còn thanh treo
+            low = Image.open(fr.close_scene(src, Path(d) / "k", "giay"))
+            self.assertGreater(sum(low.getpixel((45, 3))), 600)    # món nhỏ: giữ phần dưới
+
     def test_hand_variant_ratio_and_fill(self):
         with tempfile.TemporaryDirectory() as d:
             m = Path(d)

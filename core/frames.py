@@ -48,6 +48,26 @@ def hanger_frames(model_dir: Path | str) -> list[Path]:
     return sorted(p for p in d.iterdir() if p.is_file() and p.suffix.lower() in IMG_EXT) if d.is_dir() else []
 
 
+# 26/12 người dùng: góc máy GẦN hơn. Muse giữ nguyên khung của ảnh bối cảnh, nên phải cắt bối cảnh lại gần
+# TRƯỚC khi treo sản phẩm (chỉ dặn trong prompt thì áo vẫn chỉ chiếm nửa khung). Số = phần khung giữ lại.
+CLOSE_UP = {"ao": 0.68, "quan": 0.84, "nho": 0.74}
+SMALL_KINDS = ("giay", "mu", "tui", "kinh", "phu_kien")
+
+
+def close_scene(scene: Path, work: Path, kind: str) -> Path:
+    """Cắt ảnh bối cảnh lại gần theo loại sản phẩm: đồ treo giữ phần trên (có thanh treo), món nhỏ giữ phần dưới (mặt kệ)."""
+    from PIL import Image
+    small = kind in SMALL_KINDS
+    keep = CLOSE_UP["nho" if small else "quan" if kind in ("quan", "bo", "ao_dai", "vay") else "ao"]
+    im = Image.open(scene).convert("RGB")
+    w, h = int(im.width * keep), int(im.height * keep)
+    x, y = (im.width - w) // 2, (im.height - h if small else 0)
+    work.mkdir(parents=True, exist_ok=True)
+    dest = work / f"{scene.stem}_gan.jpg"
+    im.crop((x, y, x + w, y + h)).resize(im.size, Image.LANCZOS).save(dest, quality=95)
+    return dest
+
+
 def make_hanger_base(model_dir: Path | str, provider) -> Path:
     """Tạo ảnh bối cảnh treo trống (1 lượt Muse). Chưa lưu: duyệt rồi chép vào khung_treo/<tên>.jpg."""
     work = hanger_dir(model_dir) / "_nhap" / datetime.now().strftime("%Y%m%d_%H%M%S")
