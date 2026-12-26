@@ -6,6 +6,7 @@ Duyệt cuối và đăng TikTok vẫn là việc của người dùng.
 
 from __future__ import annotations
 
+import json
 import random
 import re
 import shutil
@@ -448,6 +449,26 @@ MAIN_SCENE = "tu_go_01"
 NEW_RATE = 0.3
 
 
+def scenes_for(mdir: Path, scenes: list[Path], name: str, chosen: str = "") -> list[Path]:
+    """26/12: bối cảnh hợp với từng loại sản phẩm (khung_treo/hop_loai.json: tên ảnh → các loại).
+    `chosen` (job["boi_canh"]) = chỉ định sẵn. Ảnh không ghi trong file là dùng chung cho mọi loại.
+    Giày/mũ/túi/kính/phụ kiện: có bối cảnh kệ riêng thì chỉ dùng kệ (tủ gỗ làm món nhỏ trông quá bé)."""
+    if chosen:
+        one = [s for s in scenes if s.stem == chosen]
+        if not one:
+            raise UserError(f"Không thấy bối cảnh `{chosen}` trong `{fr.hanger_dir(mdir)}`.")
+        return one
+    try:
+        fit = json.loads((fr.hanger_dir(mdir) / "hop_loai.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return scenes
+    kind = (mo.product_types(name) or [""])[0]
+    own = [s for s in scenes if kind in fit.get(s.stem, [])]
+    if own and kind in ("giay", "mu", "tui", "kinh", "phu_kien"):
+        return own
+    return [s for s in scenes if s.stem not in fit] + own or scenes
+
+
 def pick_scene(scenes: list[Path], rng=random) -> Path:
     main = [s for s in scenes if s.stem == MAIN_SCENE]
     others = [s for s in scenes if s.stem != MAIN_SCENE]
@@ -475,7 +496,8 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         raise UserError(f"Chưa có ảnh bối cảnh treo nào trong `{fr.hanger_dir(mdir)}`. Tạo bằng `fr.make_hanger_base` trước.")
     if not hasattr(prov, "frames"):
         raise UserError(f"{prov.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse.")
-    scene = pick_scene(scenes)
+    scene = pick_scene(scenes_for(mdir, scenes, (job.get("san_pham") or {}).get("product_name") or "",
+                                  job.get("boi_canh") or ""))
     hand = pick_hand_variant(mdir)
     for s in ("try_on", "loc_anh"):
         if job["buoc"].get(s) != "xong":

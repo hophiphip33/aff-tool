@@ -22,6 +22,20 @@ class TestBienTheTreo(unittest.TestCase):
         self.assertEqual(auto.pick_scene([Path("tu_go_01.jpg")]).stem, "tu_go_01")
         self.assertEqual(auto.pick_scene([Path("khac.jpg")]).stem, "khac")
 
+    def test_scene_fits_product(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = Path(d)
+            (m / "khung_treo").mkdir()
+            (m / "khung_treo" / "hop_loai.json").write_text('{"ke": ["giay", "mu"], "gach": ["quan"]}', encoding="utf-8")
+            sc = [Path("tu_go_01.jpg"), Path("ke.jpg"), Path("gach.jpg")]
+            f = lambda ten, chon="": [x.stem for x in auto.scenes_for(m, sc, ten, chon)]  # noqa: E731
+            self.assertEqual(f("Giày sneaker nam"), ["ke"])
+            self.assertEqual(f("Quần jean nam"), ["tu_go_01", "gach"])
+            self.assertEqual(f("Áo khoác nam"), ["tu_go_01"])
+            self.assertEqual(f("Áo khoác nam", "gach"), ["gach"])
+            with self.assertRaises(Exception):
+                f("Áo", "khong_co")
+
     def test_hand_variant_ratio_and_fill(self):
         with tempfile.TemporaryDirectory() as d:
             m = Path(d)
