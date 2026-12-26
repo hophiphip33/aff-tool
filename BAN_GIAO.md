@@ -39,18 +39,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Không đưa key, mật khẩu, email vào code hay file ghi chú.
 
 ## 5. Đang làm tới đâu
-**7 món ngày 26/12** (làm ở máy mới, máy kia đừng làm lại):
-| Mã | Món | Tình trạng lúc viết |
-|---|---|---|
-| 1738262035711887075 | Hoodie đen túi hộp | Xong, khung hơi xa |
-| 1734814700599478171 | Quần kaki nâu Dehood | Có video, đang lưu và đăng |
-| 1736046964691207921 | Sneaker trắng kem/navy | Có ảnh, chờ làm video |
-| 1729711149384633251 | Áo phao xám GBEN | Chờ |
-| 1735806667880040036 | Mũ Cashiba | Chờ |
-| 1738528722416469870 | Quần nỉ đen LEONR | Chờ |
-| 1738999926572287996 | Quần jean wash | Chờ |
-
-Muốn biết món nào xong, xem Drive `AI_Videos\model_betrai_01\2026-12-26`.
+**7 món ngày 26/12: xong cả 7**, đã lưu Drive `AI_Videos\model_betrai_01\2026-12-26` và đăng app (hoodie 1738262035711887075, quần kaki 1734814700599478171, sneaker 1736046964691207921, áo phao 1729711149384633251, mũ 1735806667880040036, quần nỉ 1738528722416469870, quần jean 1738999926572287996). Hoodie khung hơi xa; quần jean wash hơi vàng hơn ảnh shop.
 
 **Còn nợ (việc của máy mới):** video dép BOY `1735682068399031525`, đã có ảnh, chỉ thiếu bước video.
 
