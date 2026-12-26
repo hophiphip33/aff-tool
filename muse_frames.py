@@ -48,8 +48,22 @@ IMG_BTN = re.compile(r'button "(Mở hình ảnh đã tạo[^"]*)"')
 SHOWN_JS = """() => Array.from(document.querySelectorAll('img')).map(i => { const r = i.getBoundingClientRect();
     const vis = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) *
                 Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-    return {src: i.currentSrc || i.src, w: i.naturalWidth, h: i.naturalHeight, vis}; })
+    return {src: i.currentSrc || i.src, w: i.naturalWidth, h: i.naturalHeight, vis,
+            alt: i.alt || '', dialog: !!i.closest('[role=dialog]')}; })
     .filter(i => i.w >= 700 && i.vis > 0).sort((a, b) => b.vis - a.vis)"""
+
+
+def pick_shown(shown: list[dict], title: str) -> list[dict]:
+    """26/12: bấm đúng ô ảnh giày nhưng trang xem còn hiện ảnh quần của sản phẩm TRƯỚC → lấy nhầm ảnh.
+    Trang xem ghi tiêu đề ảnh ở `alt`: chỉ nhận ảnh có tiêu đề trùng với ô vừa bấm. Ảnh nào cũng không ghi
+    tiêu đề (giao diện khác) thì mới dùng cách cũ là ảnh hiển thị to nhất."""
+    title = " ".join(title.replace("Mở hình ảnh đã tạo", "", 1).split())
+    same = [i for i in shown if " ".join((i.get("alt") or "").split()) == title]
+    if title and same:
+        return [i for i in same if i.get("dialog")] or same
+    if any((i.get("alt") or "").strip() for i in shown):
+        return []
+    return shown
 
 
 def sent_hashes(files: list[Path]) -> set[str]:
@@ -137,7 +151,7 @@ def _download_new_image_once(page, out: Path, skip: set[str], sent: str) -> Path
     shown = []
     for _ in range(5):                 # chờ ảnh trong trang xem tải xong
         page.wait_for_timeout(3000)
-        shown = page.evaluate(SHOWN_JS)
+        shown = pick_shown(page.evaluate(SHOWN_JS), name)
         if shown:
             break
     for i in shown[:2]:
@@ -181,6 +195,8 @@ def wait_image(page, out: Path, files: list[Path], timeout_min: int, auto_reply:
         if mg.stop_msg(kind):
             print(mg.stop_msg(kind))
             return None
+        if kind == "hoi" and new_image_after(page, sent):
+            kind = "da_xong"          # 26/12: ô ảnh mới đã có, chỉ là chưa tải được: chờ rồi tải lại, KHÔNG nhắn
         if kind == "da_xong":
             # Muse báo đã xong nhưng ảnh chưa tải về được (mạng chậm, "Không tìm thấy hình ảnh"):
             # KHÔNG nhắn gì (nhắn là tốn lượt), chỉ chờ rồi tải lại

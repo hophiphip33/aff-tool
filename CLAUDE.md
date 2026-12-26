@@ -450,6 +450,12 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - App Video AI tự chọn và nạp trước mọi video làm sập trang (Page crashed) → `app_upload.unselect` bấm "Bỏ chọn" (chỉ bỏ dấu chọn, không xoá) trước khi đăng.
 - **25/12: 3 màu còn lại của bomber Quỷ Nam Nữ** (`1738450273190512408`: đỏ đô, navy, rêu) và **5 món họa tiết boy phố** (`20261225_*`): mũ rồng `1733280405132117453`, sơ mi rồng `1738476986384745627`, bomber STORM `1738459584779880040`, dép BOY `1735682068399031525` (**CHƯA có video**: hết giới hạn video TUẦN của tài khoản lúc ~20:28 ngày 25/12; ảnh treo đúng ở `khung/treo_20261225_202338.jpg`, chỉ cần làm bước video), bộ samurai `1735662306724316769`. Bỏ vì nhái thương hiệu: hoodie Phú Sĩ `1738722405459527415` (Maison de Luxe), áo bandana `1739011561074886351` (dây D&G).
 
+- **`BAN_GIAO.md`: file bàn giao giữa Claude ở hai máy** (người dùng yêu cầu 26/12). Đọc đầu phiên; đổi tình trạng công việc thì cập nhật rồi chạy `dong_bo_ngay.bat`.
+- **26/12: máy quay GẦN hơn** (người dùng yêu cầu): `frames.close_scene` cắt bối cảnh lại gần trước khi treo (`CLOSE_UP`: áo 0,68, quần 0,84, giày/mũ/túi 0,74), prompt `6_`, `7_`, `tay_cham_moi/` có thêm quy tắc khung gần và không còn gắn với tủ gỗ.
+- **26/12: 4 bối cảnh mới** trong `khung_treo/`: `be_tong`, `gach_nau`, `phong_sang`, `ke_trung_bay` (bục, cho giày/mũ). Chọn theo món: `job["boi_canh"]`, không có thì theo `khung_treo/hop_loai.json` (`auto.scenes_for`).
+- **26/12: tool lấy nhầm ảnh quần của món trước cho job giày** dù bấm đúng ô: trang xem còn hiện ảnh cũ. Đã sửa bằng `muse_frames.pick_shown` (so `alt` của ảnh với tiêu đề ô). Cùng lúc sửa: đã có ô ảnh mới thì coi là `da_xong`, không bỏ cuộc.
+- **26/12: phân tích chọn sản phẩm** (3.369 sản phẩm Kalodata, 2,1 credit, còn 67,53): áo racing bán yếu; 7 món được chọn là job `20261226_*`. Đề xuất hoa hồng tối thiểu 10.000đ/đơn, **người dùng chưa trả lời**.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**
