@@ -1,7 +1,7 @@
 # Bàn giao cho Claude ở máy kia
 
 File này để Claude trên máy còn lại đọc và làm tiếp. Trả lời người dùng bằng tiếng Việt, ngắn gọn, dễ hiểu (người dùng không phải lập trình viên).
-Cập nhật: 26/12/2026, tối, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
+Cập nhật: 27/12/2026, sáng, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
 
 ## 1. Đọc gì trước
 1. File này.
@@ -41,7 +41,9 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 ## 5. Đang làm tới đâu
 **7 món ngày 26/12: xong cả 7**, đã lưu Drive `AI_Videos\model_betrai_01\2026-12-26` và đăng app (hoodie 1738262035711887075, quần kaki 1734814700599478171, sneaker 1736046964691207921, áo phao 1729711149384633251, mũ 1735806667880040036, quần nỉ 1738528722416469870, quần jean 1738999926572287996). Hoodie khung hơi xa; quần jean wash hơi vàng hơn ảnh shop.
 
-**Còn nợ (việc của máy mới):** video dép BOY `1735682068399031525`, đã có ảnh, chỉ thiếu bước video.
+**27/12: xong thêm 3 video** (dép BOY 1735682068399031525, hoodie cá mập 1738438992912483434, áo nỉ ARVEN 1738414221922305079), đã lưu Drive và đăng app. Áo ARVEN màu ngả be hơn ảnh shop.
+
+**Còn nợ (chỉ máy mới làm được, vì `jobs/` nằm ở đó):** 6 món đồ dài `20261223_*`: áo nỉ cổ kẻ 1733660142940751767, sơ mi flannel 1737061143892756469, sơ mi denim 1730317588011846645, bộ nỉ viền trắng 1736450746566083987, quần túi hộp be 1735142126727956384, áo gió GOZIN 1729853817746065767. Tài khoản Muse hết giới hạn video 7 ngày lúc 09:57 ngày 27/12. Cả 6 món đã có ảnh treo đạt, chỉ thiếu video. Khi có lượt: `.venv\Scripts\python.exe lam_tiep.py`.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?

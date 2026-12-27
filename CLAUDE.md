@@ -455,6 +455,7 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - **26/12: 4 bối cảnh mới** trong `khung_treo/`: `be_tong`, `gach_nau`, `phong_sang`, `ke_trung_bay` (bục, cho giày/mũ). Chọn theo món: `job["boi_canh"]`, không có thì theo `khung_treo/hop_loai.json` (`auto.scenes_for`).
 - **26/12: tool lấy nhầm ảnh quần của món trước cho job giày** dù bấm đúng ô: trang xem còn hiện ảnh cũ. Đã sửa bằng `muse_frames.pick_shown` (so `alt` của ảnh với tiêu đề ô). Cùng lúc sửa: đã có ô ảnh mới thì coi là `da_xong`, không bỏ cuộc.
 - **26/12: phân tích chọn sản phẩm** (3.369 sản phẩm Kalodata, 2,1 credit, còn 67,53): áo racing bán yếu; 7 món được chọn là job `20261226_*` (**xong cả 7 video ngày 26/12**). Đề xuất hoa hồng tối thiểu 10.000đ/đơn, **người dùng chưa trả lời**.
+- **27/12: `lam_tiep.py`** làm nốt các món có `job["cho_lam"]`; `--anh` chỉ làm sẵn ảnh treo (ghi `job["anh_treo_san"]`, `_run_hanger` dùng lại, chỉ tốn lượt video). Xong 3 video: dép BOY, hoodie cá mập DEKKRYALONE, áo nỉ ARVEN. Rồi **hết giới hạn video 7 ngày** (09:57); 6 món `20261223_*` còn chờ. Giới hạn tính theo 7 ngày gần nhất nên lượt có vẻ mở dần. Ảnh nguồn có giày Nike thì cắt bỏ giày; áo gió GOZIN `1729853817746065767` CÓ MŨ (mô tả cũ sai, đã sửa).
 
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.

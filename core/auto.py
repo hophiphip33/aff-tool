@@ -511,7 +511,9 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         yield (f"1/4 Bối cảnh `{scene.name}`. Muse treo sản phẩm lên móc (thường 2-10 phút; "
                "không bấm vào cửa sổ Chrome của tool)"), None
         kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
-        hung = fr.dress(jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo")
+        ready = jdir / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
+        hung = ready if ready.is_file() else fr.dress(
+            jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo")
         set_step(load_job(job_id), "tao_clip", "dang_lam", anh_thay_do=str(hung))
         yield f"   ✅ Đã treo sản phẩm: `{hung.name}`", None
         ref = mdir / "motion_refs" / HANGER_VIDEO
