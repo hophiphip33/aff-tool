@@ -10,6 +10,7 @@ import json
 import random
 import re
 import shutil
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Iterator
@@ -445,10 +446,10 @@ def with_size(san_pham: str, product_name: str) -> str:
     return f"{san_pham}. {hint}" if san_pham else hint
 
 
-# 21/12 người dùng: tỷ lệ 7/3 giữa CŨ (tủ gỗ tu_go_01 + 5 động tác tay của 7_tay_cham.txt) và MỚI (tủ gỗ biến thể
-# trong khung_treo/ + biến thể động tác trong templates/khung_goc/tay_cham_moi/). Mỗi video bốc riêng.
-MAIN_SCENE = "tu_go_01"
+# 21/12 người dùng: động tác tay tỷ lệ 7/3 giữa CŨ (5 động tác của 7_tay_cham.txt) và MỚI (tay_cham_moi/).
+# 28/12 người dùng: bối cảnh phải ĐỔI MỖI VIDEO, không lặp (bỏ tỷ lệ 7/3 cho bối cảnh): lấy cái lâu chưa dùng nhất.
 NEW_RATE = 0.3
+SCENE_LOG = "da_dung.json"      # khung_treo/da_dung.json (trên Drive nên hai máy dùng chung): tên ảnh → lần dùng gần nhất
 
 
 def scenes_for(mdir: Path, scenes: list[Path], name: str, chosen: str = "") -> list[Path]:
@@ -471,12 +472,26 @@ def scenes_for(mdir: Path, scenes: list[Path], name: str, chosen: str = "") -> l
     return [s for s in scenes if s.stem not in fit] + own or scenes
 
 
-def pick_scene(scenes: list[Path], rng=random) -> Path:
-    main = [s for s in scenes if s.stem == MAIN_SCENE]
-    others = [s for s in scenes if s.stem != MAIN_SCENE]
-    if main and (not others or rng.random() >= NEW_RATE):
-        return main[0]
-    return rng.choice(others or scenes)
+def used_scenes(mdir: Path) -> dict[str, float]:
+    try:
+        return {k: float(v) for k, v in json.loads((fr.hanger_dir(mdir) / SCENE_LOG).read_text(encoding="utf-8")).items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def mark_scene(mdir: Path, scene: Path) -> None:
+    try:
+        (fr.hanger_dir(mdir) / SCENE_LOG).write_text(
+            json.dumps({**used_scenes(mdir), scene.stem: time.time()}, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as e:            # Drive chưa sẵn sàng: chỉ mất nhật ký, không làm hỏng video
+        log_exception("mark_scene", e)
+
+
+def pick_scene(scenes: list[Path], used: dict[str, float] | None = None, rng=random) -> Path:
+    """Bối cảnh chưa dùng bao giờ trước, rồi tới cái lâu chưa dùng nhất; hòa thì bốc ngẫu nhiên."""
+    used = used or {}
+    oldest = min(used.get(s.stem, 0) for s in scenes)
+    return rng.choice([s for s in scenes if used.get(s.stem, 0) == oldest])
 
 
 def pick_hand_variant(mdir: Path, rng=random) -> Path | None:
@@ -498,8 +513,13 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         raise UserError(f"Chưa có ảnh bối cảnh treo nào trong `{fr.hanger_dir(mdir)}`. Tạo bằng `fr.make_hanger_base` trước.")
     if not hasattr(prov, "frames"):
         raise UserError(f"{prov.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse.")
-    scene = pick_scene(scenes_for(mdir, scenes, (job.get("san_pham") or {}).get("product_name") or "",
-                                  job.get("boi_canh") or ""))
+    ready = job_path(job) / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
+    done_in = [s for s in scenes if ready.is_file() and s.stem == job.get("anh_treo_canh")]
+    scene = done_in[0] if done_in else pick_scene(
+        scenes_for(mdir, scenes, (job.get("san_pham") or {}).get("product_name") or "", job.get("boi_canh") or ""),
+        used_scenes(mdir))
+    if not ready.is_file():
+        mark_scene(mdir, scene)
     hand = pick_hand_variant(mdir)
     for s in ("try_on", "loc_anh"):
         if job["buoc"].get(s) != "xong":
@@ -513,7 +533,6 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         yield (f"1/4 Bối cảnh `{scene.name}`. Muse treo sản phẩm lên móc (thường 2-10 phút; "
                "không bấm vào cửa sổ Chrome của tool)"), None
         kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
-        ready = jdir / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
         hung = ready if ready.is_file() else fr.dress(
             jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo")
         set_step(load_job(job_id), "tao_clip", "dang_lam", anh_thay_do=str(hung))

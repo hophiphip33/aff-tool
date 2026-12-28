@@ -67,9 +67,6 @@ def explain(status: int, code: str, message: str) -> str:
                 "MUSE2API_API_KEY trong file `.env` của server.")
     if status == 429:
         return "API local đang bận (429), đã thử lại vài lần mà chưa được. Chờ ít phút rồi chạy lại." + said
-    if code == "upstream_download_failed":
-        return ("Muse **đã tạo xong** video nhưng không tải về được (thường do mạng chậm). Video vẫn còn trong chat Muse; "
-                "chạy lại sẽ tốn thêm lượt." + said)
     if code == "upstream_auth_failed":
         return "Phiên đăng nhập Muse của server **đã hết hạn**. Mở dashboard của API local và nhập lại cookie." + said
     if code == "no_account_available":

@@ -1,25 +1,36 @@
-"""21/12: kiểu treo chọn CŨ/MỚI theo tỷ lệ 7/3 (bối cảnh tủ gỗ + động tác tay)."""
+"""Kiểu treo: bối cảnh đổi mỗi video (28/12), động tác tay cũ/mới theo tỷ lệ 7/3 (21/12)."""
 import random
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from core import auto
 from core import frames as fr
 
 
 class TestBienTheTreo(unittest.TestCase):
-    def test_scene_ratio(self):
-        scenes = [Path("tu_go_01.jpg"), Path("tu_go_02.jpg"), Path("tu_go_03.jpg")]
-        rng = random.Random(1)
-        picks = [auto.pick_scene(scenes, rng).stem for _ in range(2000)]
-        old = picks.count("tu_go_01") / len(picks)
-        self.assertAlmostEqual(old, 0.7, delta=0.04)
-        self.assertIn("tu_go_02", picks)
-        self.assertIn("tu_go_03", picks)
+    def test_scene_never_repeats_until_all_used(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = Path(d)
+            (m / "khung_treo").mkdir()
+            scenes = [Path(f"canh_{i}.jpg") for i in range(5)]
+            picks, clock = [], iter(range(1, 100))
+            with mock.patch.object(auto.time, "time", lambda: next(clock)):
+                for _ in range(15):
+                    s = auto.pick_scene(scenes, auto.used_scenes(m))
+                    auto.mark_scene(m, s)
+                    picks.append(s.stem)
+            for k in (0, 5, 10):
+                self.assertEqual(len(set(picks[k:k + 5])), 5)      # hết 5 cái mới quay lại
+            self.assertTrue(all(a != b for a, b in zip(picks, picks[1:])))
 
-    def test_scene_only_main_or_only_new(self):
-        self.assertEqual(auto.pick_scene([Path("tu_go_01.jpg")]).stem, "tu_go_01")
+    def test_scene_log_missing_or_broken(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(auto.used_scenes(Path(d)), {})
+            (Path(d) / "khung_treo").mkdir()
+            (Path(d) / "khung_treo" / auto.SCENE_LOG).write_text("hỏng", encoding="utf-8")
+            self.assertEqual(auto.used_scenes(Path(d)), {})
         self.assertEqual(auto.pick_scene([Path("khac.jpg")]).stem, "khac")
 
     def test_scene_fits_product(self):

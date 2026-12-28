@@ -193,9 +193,6 @@ def run_batch(model: Model, source: str, n: int, provider_key: str = "muse", bas
             yield f"   {tag} ❌ {msg[:300]}", rep
             if any(w in low for w in QUOTA_WORDS):
                 return "het_luot"
-            if "không tải về được" in low:      # video đã có, chỉ tải hụt: làm lại là tốn thêm lượt
-                it.ket_qua = "📥 đã tạo, chưa tải về"
-                return "tai_loi"
             if "từ chối" in low or "chính sách" in low:
                 it.ket_qua = "🚫 Muse từ chối (bỏ qua)"
                 return "tu_choi"

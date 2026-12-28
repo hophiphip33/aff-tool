@@ -43,7 +43,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 
 **27/12: xong thêm 3 video** (dép BOY 1735682068399031525, hoodie cá mập 1738438992912483434, áo nỉ ARVEN 1738414221922305079), đã lưu Drive và đăng app. Áo ARVEN màu ngả be hơn ảnh shop.
 
-**Còn nợ (chỉ máy mới làm được, vì `jobs/` nằm ở đó; người dùng bảo tạm chưa chạy 28/12):** 5 món (GOZIN đã xong 28/12) đồ dài `20261223_*`: áo nỉ cổ kẻ 1733660142940751767, sơ mi flannel 1737061143892756469, sơ mi denim 1730317588011846645, bộ nỉ viền trắng 1736450746566083987, quần túi hộp be 1735142126727956384, áo gió GOZIN 1729853817746065767. Tài khoản Muse hết giới hạn video 7 ngày lúc 09:57 ngày 27/12. Cả 6 món đã có ảnh treo đạt, chỉ thiếu video. Khi có lượt: `.venv\Scripts\python.exe lam_tiep.py`.
+**28/12:** xong 6 món đồ dài `20261223_*` (GOZIN, denim, nỉ cổ kẻ, quần túi hộp, bộ nỉ, flannel), đã đăng app. Đang làm 8 món mới `20261228_*` (job còn `cho_lam` là chưa có video): `lam_tiep.py --kiem-tra`, soi `soi_tay.jpg`, đạt thì `lam_tiep.py --dang <mã>`. Quy tắc mới về bối cảnh và bàn tay: xem cuối phần 28/12 trong `CLAUDE.md`.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?
