@@ -38,7 +38,7 @@ if ((Test-Path (Join-Path $Root '.git\rebase-merge')) -or (Test-Path (Join-Path 
 
 if ((Invoke-Git @('add', '-A')) -ne 0) { Stop-Sync "LOI add: $GitOut" 1 }
 # Chan file bi mat, du .gitignore co bi sua.
-[void](Invoke-Git @('ls-files', '--', '.env', '.muse_profile*'))
+[void](Invoke-Git @('ls-files', '--', '.env', '.muse_profile*', 'local-video-api/.env', 'local-video-api/data', 'local-video-api/textapi.txt'))
 if ($GitOut) { [void](Invoke-Git @('reset', '-q')); Stop-Sync 'LOI: file bi mat (.env / .muse_profile) bi dua vao danh sach gui. Da dung, chua gui gi.' 3 }
 [void](Invoke-Git @('diff', '--cached', '--quiet'))
 if ($LASTEXITCODE -eq 1) {

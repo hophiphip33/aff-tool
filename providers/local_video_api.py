@@ -1,6 +1,6 @@
 """Provider gọi API tạo video chạy trên máy này (muse2api, http://127.0.0.1:18610).
 
-Đặc tả: D:/local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
+Đặc tả: local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
 rồi tải file .mp4. API này vẫn dùng tài khoản muse.ai, nên mỗi lần tạo vẫn tốn lượt Muse.
 
 Khác cách điều khiển trình duyệt (providers/muse.py):
@@ -67,6 +67,9 @@ def explain(status: int, code: str, message: str) -> str:
                 "MUSE2API_API_KEY trong file `.env` của server.")
     if status == 429:
         return "API local đang bận (429), đã thử lại vài lần mà chưa được. Chờ ít phút rồi chạy lại." + said
+    if code == "upstream_download_failed":
+        return ("Muse **đã tạo xong** video nhưng không tải về được (thường do mạng chậm). Video vẫn còn trong chat Muse; "
+                "chạy lại sẽ tốn thêm lượt." + said)
     if code == "upstream_auth_failed":
         return "Phiên đăng nhập Muse của server **đã hết hạn**. Mở dashboard của API local và nhập lại cookie." + said
     if code == "no_account_available":
@@ -230,6 +233,10 @@ class LocalVideoApiProvider(Provider):
             result = (result.get("data") or [{}])[0]
         if not result.get("url"):
             raise UserError(f"API local báo xong nhưng không có link file (mã `{task.get('id')}`).")
+        if kind == "video" and str(result.get("mime") or "").startswith("image/"):
+            # 28/12: mạng chậm, server chờ khung xem to có 8 giây rồi trả ảnh bìa .webp thay cho video
+            raise UserError(f"Muse **đã tạo xong** video nhưng không tải về được: mạng chậm nên API local chỉ lấy được ảnh bìa "
+                            f"(mã `{task.get('id')}`). Video vẫn còn trong chat Muse; chạy lại sẽ tốn thêm lượt.")
         data = self._download(result["url"], kind)
         dest = out / ("clip_01.mp4" if kind == "video" else "anh_moi.jpg")
         if kind == "image" and data[:3] != b"\xff\xd8\xff":   # server có thể trả PNG/WebP

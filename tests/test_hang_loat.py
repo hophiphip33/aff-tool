@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import shutil
 import sys
 import tempfile
 import unittest
@@ -70,11 +71,11 @@ class TestHangLoat(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
-    def _run(self, muse, n, source=bt.SRC_NEW):
+    def _run(self, muse, n, source=bt.SRC_NEW, kind=None):
         with mock.patch.object(auto, "get", return_value=muse), \
                 mock.patch.object(ks, "product_image_urls", lambda prod, mock_: [prod["master_image_url"]]), \
                 mock.patch.object(bt, "create_job", lambda m, prod, urls, mk: cj.create_job(m, prod, urls, True)):
-            steps = list(bt.run_batch(self.model, source, n, "muse", rng=random.Random(0)))
+            steps = list(bt.run_batch(self.model, source, n, "muse", rng=random.Random(0), kind=kind))
         return [l for l, _ in steps], steps[-1][1]
 
     def test_loi_tam_thoi_tu_thu_lai(self):
@@ -121,6 +122,22 @@ class TestHangLoat(unittest.TestCase):
         self.assertEqual(rep.items[0].ket_qua, "✅ xong")                         # sản phẩm đang làm vẫn làm xong
         self.assertTrue(all(i.ket_qua.startswith("⏹️") for i in rep.items[1:]))
         self.assertFalse(bt.STOP_FLAG.exists())
+
+    def test_kieu_treo(self):
+        """Chọn kiểu treo: dùng ảnh bối cảnh treo (không dùng ảnh gốc người mẫu), nhớ lại lựa chọn cho lần sau."""
+        d = self.model.folder
+        (d / "khung_treo").mkdir()
+        shutil.copy2(fr.base_frames(d)[0], d / "khung_treo" / "tu_go_01.jpg")
+        tpl = d / "templates" / "khung_goc"
+        (tpl / "6_treo_san_pham.txt").write_text("Treo {san_pham} lên móc.", encoding="utf-8")
+        (tpl / "7_tay_cham.txt").write_text("Bàn tay chạm khoe {san_pham}.", encoding="utf-8")
+        muse = FakeMuse(self.t / "m7")
+        _, rep = self._run(muse, 1, kind=auto.TREO)
+        self.assertEqual(rep.items[0].ket_qua, "✅ xong", rep.items[0].ghi_chu)
+        self.assertIn("lên móc", muse.calls[0][2])
+        self.assertIn("Bàn tay chạm khoe", muse.calls[1][2])
+        self.assertEqual(cj.load_job(rep.items[0].job_id)["dau_ra"]["tao_clip"]["cach"], auto.TREO)
+        self.assertEqual(self.saved["AUTO"]["kieu_video"], auto.TREO)
 
     def test_toi_da(self):
         m = bt.MAX_PRODUCTS

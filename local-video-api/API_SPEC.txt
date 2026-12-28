@@ -1,0 +1,116 @@
+﻿MUSE2API - TÀI LIỆU GHÉP NỐI API VIDEO
+======================================
+
+1. KẾT NỐI
+----------
+Base URL : http://127.0.0.1:18610   (chỉ truy cập được từ chính máy này)
+API key  : biến MUSE2API_API_KEY trong file .env ở thư mục gốc
+Header   : Authorization: Bearer <API_KEY>   (bắt buộc với POST và GET /v1/videos)
+
+Cần chạy start_server.bat trước, và cần ít nhất 1 tài khoản muse.ai đã nhập cookie
+tại http://127.0.0.1:18610/dashboard (đăng nhập bằng MUSE2API_ADMIN_KEY trong .env).
+
+
+2. TẠO VIDEO: POST /v1/videos
+-----------------------------
+Trường        Kiểu            Ghi chú
+prompt        string          bắt buộc
+images        list[string]    nhiều ảnh (JSON), tải lên đúng thứ tự trong danh sách
+image[]       file, lặp lại   nhiều ảnh (multipart), đúng thứ tự gửi
+image         string / file   1 ảnh, kiểu cũ, vẫn dùng được
+size          string          tỉ lệ khung hình, ví dụ "16:9", "9:16"
+duration      int 1-60        số giây (có thể dùng tên "seconds")
+model         string          mặc định "muse-video"
+
+- Không gửi ảnh nào: tạo video từ văn bản.
+- Mỗi ảnh trong JSON là data URL, URL http(s) công khai, hoặc base64 thuần.
+  URL localhost / IP nội bộ bị từ chối: hãy dùng data URL hoặc multipart.
+- Gửi cả "image" và "images": "image" đứng đầu; nếu nó đã có trong "images" thì
+  không tải lên lần hai.
+- size và duration được chuyển thành gợi ý trong prompt, muse.ai có thể không theo đúng.
+
+2a. JSON (Content-Type: application/json)
+{
+  "prompt": "Nhân vật ở ảnh 1 đi vào bối cảnh ở ảnh 2, cầm vật ở ảnh 3",
+  "images": [
+    "data:image/png;base64,iVBORw0...",
+    "data:image/jpeg;base64,/9j/4AA...",
+    "https://example.com/anh3.jpg"
+  ],
+  "size": "16:9",
+  "duration": 5
+}
+
+2b. multipart/form-data (gõ trên một dòng trong cmd)
+curl http://127.0.0.1:18610/v1/videos -H "Authorization: Bearer <API_KEY>" -F "prompt=A character walks" -F "size=16:9" -F "duration=5" -F "image[]=@1.png" -F "image[]=@2.png" -F "image[]=@3.jpg"
+
+Trả về ngay (HTTP 200), lấy "id" để poll:
+{
+  "id": "task_0123456789abcdef",
+  "object": "video",
+  "status": "queued",
+  "progress": 0,
+  "created_at": 1767000000,
+  "model": "muse-video",
+  "result": null,
+  "error": null
+}
+
+
+3. POLL KẾT QUẢ: GET /v1/videos/{id}
+------------------------------------
+Cùng cấu trúc như trên. Nên poll mỗi 5 giây.
+
+status      Ý nghĩa
+queued      đang chờ
+running     đang tạo, xem "progress" (0-99, ước lượng)
+succeeded   xong, đọc "result"
+failed      lỗi, đọc "error"
+cancelled   đã huỷ
+
+Thành công:
+  "status": "succeeded", "progress": 100,
+  "result": {
+    "url": "http://127.0.0.1:18610/v1/media/vid_xxxx.mp4",
+    "mime": "video/mp4", "width": 1280, "height": 720
+  }
+  (width / height có thể là null)
+
+Thất bại (HTTP vẫn là 200, phải kiểm tra "status"):
+  "status": "failed", "result": null,
+  "error": { "message": "...", "code": "..." }
+
+Lỗi HTTP: 400 dữ liệu sai, 401 sai API key, 404 không có task.
+Nội dung: { "error": { "message": "...", "type": "...", "code": "..." } }
+
+
+4. TẢI FILE .MP4
+----------------
+GET đúng địa chỉ result.url, không cần header Authorization:
+curl -o ketqua.mp4 "http://127.0.0.1:18610/v1/media/vid_xxxx.mp4"
+
+File cũng nằm trong thư mục data\media và tự xoá sau 14 ngày
+(MUSE2API_MEDIA_RETENTION_DAYS trong .env, 0 = không xoá).
+
+
+5. VÍ DỤ PYTHON (pip install httpx)
+-----------------------------------
+import time, httpx
+
+API_KEY = "..."  # MUSE2API_API_KEY trong .env
+api = httpx.Client(base_url="http://127.0.0.1:18610", timeout=60,
+                   headers={"Authorization": f"Bearer {API_KEY}"})
+
+files = [("image[]", (p, open(p, "rb"))) for p in ("1.png", "2.png", "3.jpg")]
+r = api.post("/v1/videos", data={"prompt": "A character walks", "duration": 5}, files=files)
+r.raise_for_status()
+task = r.json()
+
+while task["status"] in ("queued", "running"):
+    time.sleep(5)
+    task = api.get(f"/v1/videos/{task['id']}").json()
+
+if task["status"] != "succeeded":
+    raise SystemExit(task["error"])
+with open("ketqua.mp4", "wb") as f:
+    f.write(api.get(task["result"]["url"]).content)

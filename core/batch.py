@@ -103,6 +103,9 @@ def estimate(model: Model, source: str, n: int, provider_key: str = "muse") -> s
                      f"tự báo lỗi). Tài khoản hết lượt giữa chừng thì tool dừng cả loạt.")
         lines.append(f"**Thời gian:** khoảng {8 * n}–{20 * n} phút. Trong lúc chạy **không bấm vào cửa sổ Chrome** của tool "
                      "và không tắt máy.")
+    elif provider_key == "local_video_api":
+        lines.append(f"**Muse (qua API local):** {2 * n} lượt ({n} sản phẩm × 2 lượt), sản phẩm lỗi được thử lại 1 lần. "
+                     "Hết lượt giữa chừng thì tool dừng cả loạt. Không tắt cửa sổ server và không tắt máy.")
     return "\n\n".join(lines)
 
 
@@ -116,8 +119,10 @@ def _stop_requested() -> bool:
 
 
 def run_batch(model: Model, source: str, n: int, provider_key: str = "muse", base: str | None = None,
-              rng: random.Random | None = None) -> Iterator[tuple[str, Report]]:
-    """Generator: (dòng tiến độ, bảng tổng kết hiện tại). base=None → mỗi sản phẩm bốc ngẫu nhiên 1 ảnh gốc."""
+              rng: random.Random | None = None, kind: str | None = None) -> Iterator[tuple[str, Report]]:
+    """Generator: (dòng tiến độ, bảng tổng kết hiện tại). base=None → mỗi sản phẩm bốc ngẫu nhiên 1 ảnh gốc.
+    kind: kiểu video (auto.KINDS); None = theo config.json."""
+    video_kind = auto.video_kind({"kieu_video": kind})
     rng = rng or random.Random()
     n = max(1, min(int(n), MAX_PRODUCTS))
     STOP_FLAG.unlink(missing_ok=True)
@@ -161,8 +166,8 @@ def run_batch(model: Model, source: str, n: int, provider_key: str = "muse", bas
                 it.job_id = d.name
                 yield f"   {tag} Đã tạo job, tải {nimg} ảnh.", rep
             s = auto.suggest(load_job(it.job_id))
-            s["provider"] = provider_key
-            if bases:
+            s["provider"], s["kieu_video"] = provider_key, video_kind
+            if bases and video_kind != auto.TREO:
                 s["boi_canh"] = auto.GOC + (base if base in bases else rng.choice(bases))
             img = s.get("anh")
             job = load_job(it.job_id)
@@ -170,8 +175,8 @@ def run_batch(model: Model, source: str, n: int, provider_key: str = "muse", bas
             if img and auto.face_count(auto.job_path(job) / "san_pham" / img) > 0:
                 note = "⚠️ mọi ảnh sản phẩm đều có người: xem kỹ video"
                 yield f"   {tag} ⚠️ Mọi ảnh sản phẩm đều có người mẫu, tool dùng ảnh tốt nhất: nhớ xem kỹ video.", rep
-            yield (f"   {tag} Ảnh `{img}`, màu **{s['mau'] or '(theo ảnh)'}**, bối cảnh `{s.get('boi_canh')}`, "
-                   f"động tác `{s.get('dong_tac')}`."), rep
+            yield (f"   {tag} Ảnh `{img}`, màu **{s['mau'] or '(theo ảnh)'}**, " + ("kiểu treo sản phẩm."
+                   if video_kind == auto.TREO else f"bối cảnh `{s.get('boi_canh')}`, động tác `{s.get('dong_tac')}`.")), rep
             video = None
             for line, v in auto.run(it.job_id, s):
                 yield f"   {tag} {line}", rep
@@ -188,6 +193,9 @@ def run_batch(model: Model, source: str, n: int, provider_key: str = "muse", bas
             yield f"   {tag} ❌ {msg[:300]}", rep
             if any(w in low for w in QUOTA_WORDS):
                 return "het_luot"
+            if "không tải về được" in low:      # video đã có, chỉ tải hụt: làm lại là tốn thêm lượt
+                it.ket_qua = "📥 đã tạo, chưa tải về"
+                return "tai_loi"
             if "từ chối" in low or "chính sách" in low:
                 it.ket_qua = "🚫 Muse từ chối (bỏ qua)"
                 return "tu_choi"

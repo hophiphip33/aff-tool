@@ -17,7 +17,7 @@ from core import batch as bt
 from core import frames as fr
 from core import motions as mo
 from core import workflow as wf
-from core.config import models_dir
+from core.config import load_config, models_dir
 from core.errors import friendly, log_exception
 from core.jobs import job_path, load_job
 from models.profile import list_models
@@ -49,9 +49,17 @@ def _bg_files(mid):
     return [(f"{p.parent.name}/{p.name}", str(p)) for p in auto.backgrounds(d)] if d else []
 
 
+def _default_provider():
+    key = (load_config().get("AUTO") or {}).get("provider")
+    return key if key in PROVIDERS else "muse"
+
+
 def build_tab():
     gr.Markdown("### ⚡ Chạy tự động\nChọn **model**, **quần áo** và **bối cảnh**, bấm **Chạy tự động**. Tool tạo video "
                 f"rồi lưu vào Drive: `{auto.out_root()}\\<tên model>\\<năm-tháng-ngày>\\<mã sản phẩm>_<mô tả>\\`.\n\n"
+                "- **🧥 Treo sản phẩm** (mặc định): sản phẩm treo trên móc, bàn tay chạm khoe, không có người mẫu. Tool tự chọn "
+                "bối cảnh và động tác tay (2 lượt Muse).\n"
+                "- **🧒 Người mẫu mặc sản phẩm**, có 2 cách:\n"
                 "- **🖼️ Ảnh gốc cố định** (khuyên dùng): video nào cũng bắt đầu từ cùng 1 ảnh gốc, nên **tóc, nền, ánh "
                 "sáng, góc máy giống nhau** giữa các lần. Muse thay đồ trên ảnh gốc rồi cho ảnh cử động (2 lượt Muse).\n"
                 "- **🎲 Nền ngẫu nhiên**: Muse vẽ cả cảnh từ đầu (1 lượt Muse), mỗi lần mỗi khác.\n\n"
@@ -60,7 +68,9 @@ def build_tab():
         model_dd = gr.Dropdown(_model_choices(), value=None, label="1. Model", scale=2)   # value=None: lỗi Gradio 6
         prod_dd = gr.Dropdown([], value=None, label="2. Quần áo", scale=4)
         refresh = gr.Button("🔄", scale=0, min_width=60)
-    with gr.Row():
+    treo = auto.video_kind() == auto.TREO
+    kind_rd = gr.Radio(auto.KINDS, value=auto.TREO if treo else "model", label="Kiểu video")
+    with gr.Row(visible=not treo) as model_row:
         with gr.Column(scale=3):
             ctx_dd = gr.Dropdown([], value=None, label="3. Bối cảnh")
             bg_md = gr.Markdown()
@@ -76,7 +86,7 @@ def build_tab():
         with gr.Column(scale=2):
             summary = gr.Markdown()
             with gr.Accordion("Tùy chỉnh thêm (không bắt buộc, tool đã tự điền)", open=False):
-                provider = gr.Radio(PROVIDER_CHOICES, value="muse", label="Dịch vụ tạo video")
+                provider = gr.Radio(PROVIDER_CHOICES, value=_default_provider(), label="Dịch vụ tạo video")
                 img_dd = gr.Dropdown([], label="Ảnh sản phẩm gửi đi (1 ảnh)")
                 with gr.Row():
                     san_pham = gr.Textbox(label="Mô tả sản phẩm (có chữ in thì ghi rõ chữ)")
@@ -103,10 +113,15 @@ def build_tab():
         new_path = gr.State(None)
 
     # -----------------------------------------------------------------------------
-    def _summary(prov_key, sp, mu, ti, tm, ctx):
+    def _summary(prov_key, sp, mu, ti, tm, ctx, kind):
         p = PROVIDERS[prov_key]
         ok, msg = p.available()
-        if (ctx or "").startswith(auto.GOC):
+        if kind == auto.TREO:
+            how = "treo sản phẩm, bàn tay chạm khoe (tool tự chọn bối cảnh và động tác tay)"
+            cost = "**2 lượt Muse** (1 ảnh + 1 video). " + p.estimate("tao_clip", 1)
+            if not hasattr(p, "frames"):
+                ok, msg = False, f"{p.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse hoặc API video local."
+        elif (ctx or "").startswith(auto.GOC):
             how = f"ảnh gốc `{ctx[len(auto.GOC):]}`"
             cost = (f"Muse: **2 lượt** (thay đồ trên ảnh gốc + cho ảnh cử động), **thêm tối đa 2 lượt mỗi bước** nếu Muse "
                     "tự báo còn lỗi (tool tự yêu cầu sửa hết, lấy bản đã sửa). Mất khoảng 5-60 phút "
@@ -118,7 +133,7 @@ def build_tab():
         else:
             how = f"nền ngẫu nhiên, mẫu `{ti or '-'}` + `{tm or '-'}`"
             cost = p.estimate("tao_clip", 1)
-        if not ctx:
+        if not ctx and kind != auto.TREO:
             ok, msg = False, "Chưa có bối cảnh: tạo ảnh gốc mới (mục bên dưới) hoặc thêm ảnh nền vào `backgrounds/`."
         lines = [f"**Sẽ làm:** {sp or '?'} · màu **{mu or '(theo ảnh)'}** · {how}", f"**Chi phí:** {cost}"]
         if not ok:
@@ -173,11 +188,11 @@ def build_tab():
                 gr.update(choices=bgs, value=bgs[0][1] if bgs else None),
                 gr.update(choices=_motion_choices(mid), value=None))
 
-    def on_ctx(mid, ctx, prov_key, sp, mu, ti, tm):
+    def on_ctx(mid, ctx, prov_key, sp, mu, ti, tm, kind):
         info, img = _ctx_info(mid, ctx)
-        return (info, img, *_summary(prov_key, sp, mu, ti, tm, ctx))
+        return (info, img, *_summary(prov_key, sp, mu, ti, tm, ctx, kind))
 
-    def on_product(jid, prov_key, ctx, mid):
+    def on_product(jid, prov_key, ctx, mid, kind):
         blank = [None, gr.update(choices=[], value=None), "", "", gr.update(choices=[], value=None),
                  gr.update(choices=[], value=None), gr.update(choices=[], value=None), "", gr.update(interactive=False),
                  gr.update(), ""]
@@ -189,7 +204,7 @@ def build_tab():
             imgs = [p.name for p in wf.product_images(job)]
             tpls, refs = wf.templates(job), wf.motion_refs(job)
             pv = s["provider"] if s["provider"] in PROVIDERS else prov_key
-            md, btn = _summary(pv, s["san_pham"], s["mau"], s["mau_hinh_anh"], s["mau_hanh_dong"], ctx)
+            md, btn = _summary(pv, s["san_pham"], s["mau"], s["mau_hinh_anh"], s["mau_hanh_dong"], ctx, kind)
             return [str(job_path(job) / "san_pham" / s["anh"]) if s["anh"] else None,
                     gr.update(choices=imgs, value=s["anh"]), s["san_pham"], s["mau"],
                     gr.update(choices=tpls, value=s["mau_hinh_anh"]), gr.update(choices=tpls, value=s["mau_hanh_dong"]),
@@ -204,12 +219,13 @@ def build_tab():
     def on_img(jid, name):
         return str(job_path(load_job(jid)) / "san_pham" / name) if jid and name else None
 
-    def on_go(jid, prov_key, img, sp, mu, ti, tm, rv, ctx, frm, mot):
+    def on_go(jid, prov_key, img, sp, mu, ti, tm, rv, ctx, frm, mot, kind):
         if not jid:
             yield "❌ Chọn model và quần áo trước.", None, gr.update(interactive=True)
             return
         settings = {"provider": prov_key, "anh": img, "san_pham": sp, "mau": mu, "mau_hinh_anh": ti,
-                    "mau_hanh_dong": tm, "video_mau": rv, "boi_canh": ctx, "khung_hinh": frm, "dong_tac": mot}
+                    "mau_hanh_dong": tm, "video_mau": rv, "boi_canh": ctx, "khung_hinh": frm, "dong_tac": mot,
+                    "kieu_video": kind}
         lines = []
         try:
             for line, video in auto.run(jid, settings):
@@ -244,20 +260,21 @@ def build_tab():
         except Exception as e:
             return "❌ " + friendly(e), gr.update(), gr.update(), gr.update(), gr.update()
 
-    sum_in = [provider, san_pham, mau, tpl_img, tpl_mot, ctx_dd]
+    sum_in = [provider, san_pham, mau, tpl_img, tpl_mot, ctx_dd, kind_rd]
     refresh.click(lambda m: (gr.update(choices=_model_choices()), *on_model(m)), model_dd,
                   [model_dd, prod_dd, ctx_dd, bg_md, base_img, new_bg, motion_dd])
     model_dd.change(on_model, model_dd, [prod_dd, ctx_dd, bg_md, base_img, new_bg, motion_dd])
-    ctx_dd.change(on_ctx, [model_dd, ctx_dd, provider, san_pham, mau, tpl_img, tpl_mot],
+    ctx_dd.change(on_ctx, [model_dd, ctx_dd, provider, san_pham, mau, tpl_img, tpl_mot, kind_rd],
                   [bg_md, base_img, summary, run_btn])
-    prod_dd.change(on_product, [prod_dd, provider, ctx_dd, model_dd],
+    prod_dd.change(on_product, [prod_dd, provider, ctx_dd, model_dd, kind_rd],
                    [prod_img, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, summary, run_btn, motion_dd, motion_md])
     motion_dd.change(_motion_md, [model_dd, motion_dd], motion_md)
     img_dd.change(on_img, [prod_dd, img_dd], prod_img)
     for comp in (provider, san_pham, mau, tpl_img, tpl_mot):
         comp.change(_summary, sum_in, [summary, run_btn])
     run_btn.click(lambda: gr.update(interactive=False), None, run_btn).then(
-        on_go, [prod_dd, provider, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, ctx_dd, frames_cb, motion_dd],
+        on_go, [prod_dd, provider, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, ctx_dd, frames_cb, motion_dd,
+                kind_rd],
         [log_md, result, run_btn])
     make_btn.click(on_make, [model_dd, new_bg], [new_md, new_img, new_path, save_btn, make_btn])
     save_btn.click(on_save, [model_dd, new_path, new_name], [new_md, ctx_dd, bg_md, base_img, save_btn])
@@ -265,13 +282,14 @@ def build_tab():
     # ---- Chạy hàng loạt -----------------------------------------------------------
     with gr.Accordion(f"🔁 Chạy hàng loạt (tối đa {bt.MAX_PRODUCTS} sản phẩm cho model đang chọn ở ô 1)", open=False):
         gr.Markdown("Tool làm **lần lượt từng sản phẩm** (xong sản phẩm này mới sang sản phẩm sau): tải ảnh, tự chọn ảnh "
-                    "(ưu tiên ảnh không có người), màu, mô tả, **bốc ngẫu nhiên 1 ảnh gốc**, tự chọn động tác, tạo video, "
+                    "(ưu tiên ảnh không có người), màu, mô tả, bối cảnh và động tác, tạo video theo **Kiểu video** ở trên, "
                     "lưu Drive. Sản phẩm lỗi thì bỏ qua làm tiếp; **Muse hết lượt thì dừng cả loạt**. "
                     "Mô tả sản phẩm lấy tự động từ tên, nên sản phẩm có chữ in nên xem kỹ video.")
         with gr.Row():
             b_src = gr.Radio([bt.SRC_NEW, bt.SRC_JOBS], value=bt.SRC_NEW, label="Nguồn sản phẩm", scale=3)
             b_n = gr.Slider(1, bt.MAX_PRODUCTS, value=5, step=1, label="Số sản phẩm", scale=2)
-            b_base = gr.Dropdown([], value=None, label="Ảnh gốc (để trống = ngẫu nhiên mỗi sản phẩm)", scale=2)
+            b_base = gr.Dropdown([], value=None, label="Ảnh gốc (để trống = ngẫu nhiên mỗi sản phẩm)", scale=2,
+                                 visible=not treo)
         with gr.Row():
             b_est = gr.Button("1️⃣ Ước tính chi phí")
             b_go = gr.Button("2️⃣ Chạy hàng loạt", variant="primary", interactive=False)
@@ -294,12 +312,12 @@ def build_tab():
             log_exception("batch.est", e)
             return "❌ " + friendly(e), gr.update(interactive=False)
 
-    def on_b_go(mid, src, n, base, prov_key):
+    def on_b_go(mid, src, n, base, prov_key, kind):
         from models.profile import load_model
         lines: list[str] = []
         try:
             m = load_model(_model_dir(mid))
-            for line, rep in bt.run_batch(m, src, int(n), prov_key, base or None):
+            for line, rep in bt.run_batch(m, src, int(n), prov_key, base or None, kind=kind):
                 lines.append(line)
                 yield "\n\n".join(lines[-60:]), rep.rows(), gr.update(interactive=False)
             yield "\n\n".join(lines[-60:]), rep.rows(), gr.update(interactive=False)
@@ -318,9 +336,12 @@ def build_tab():
         return gr.update(choices=names, value=None), gr.update(interactive=False)
 
     model_dd.change(on_b_model, model_dd, [b_base, b_go])
-    for comp in (b_src, b_n):
+    kind_rd.change(lambda jid, k, *a: (gr.update(visible=k != auto.TREO), gr.update(visible=k != auto.TREO),
+                                       *(_summary(*a, k) if jid else ("", gr.update(interactive=False)))),
+                   [prod_dd, kind_rd, *sum_in[:-1]], [model_row, b_base, summary, run_btn])
+    for comp in (b_src, b_n, provider):
         comp.change(lambda *_: gr.update(interactive=False), None, b_go)
     b_est.click(on_b_est, [model_dd, b_src, b_n, provider], [b_md, b_go])
     b_go.click(lambda: gr.update(interactive=False), None, b_go).then(
-        on_b_go, [model_dd, b_src, b_n, b_base, provider], [b_log, b_table, b_go])
+        on_b_go, [model_dd, b_src, b_n, b_base, provider, kind_rd], [b_log, b_table, b_go])
     b_stop.click(on_b_stop, None, b_md)

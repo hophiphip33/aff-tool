@@ -262,6 +262,12 @@ class TestLoi(Base):
                 self.srv.final = {"status": "failed", "result": None, "error": {"code": code, "message": message}}
                 self.assertIn(want, self.fails())
 
+    def test_server_tra_anh_bia_thay_video(self):
+        self.srv.final = {"status": "succeeded", "error": None,
+                          "result": {"url": self.srv.url + "/v1/media/vid_1.webp", "mime": "image/webp"}}
+        self.assertIn("không tải về được", self.fails())     # lam_tiep.py dừng loạt khi gặp chữ này
+        self.assertEqual(self.srv.media_auth, [])
+
     def test_qua_gio(self):
         self.srv.running, self.cfg["TIMEOUT_GIAY"] = 10 ** 6, 0.2
         self.assertIn("task_1", self.fails())

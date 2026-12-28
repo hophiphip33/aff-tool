@@ -45,7 +45,7 @@ def save_video_service(cfg: dict, provider: str, url: str, key: str, timeout: fl
         raise UserError("URL API video local phải bắt đầu bằng http:// hoặc https://")
     if provider not in PROVIDERS:
         raise UserError("Chọn dịch vụ tạo video mặc định.")
-    cfg["LOCAL_VIDEO_API"] = {**local_video_api(), "URL": url, "TIMEOUT_GIAY": max(float(timeout or 0), 60),
+    cfg["LOCAL_VIDEO_API"] = {**(cfg.get("LOCAL_VIDEO_API") or {}), "URL": url, "TIMEOUT_GIAY": max(float(timeout or 0), 60),
                               "POLL_GIAY": max(float(poll or 0), 1)}
     cfg["AUTO"] = {**(cfg.get("AUTO") or {}), "provider": provider}
     if (key or "").strip():

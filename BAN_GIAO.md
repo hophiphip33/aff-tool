@@ -34,7 +34,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Video xong thì tự lưu Drive và tự đăng lên https://app-video-ai.pages.dev/ (`auto._finish` làm sẵn).
 - **Xem khung hình từng video trước khi báo xong**: đúng sản phẩm, màu, chữ. Tool từng lấy nhầm ảnh/video của món trước.
 - Hỏi người dùng trước khi gọi Kalodata nhiều lần (tốn credit).
-- Muse từ chối vì chính sách thì bỏ qua, không ép. Hết lượt thì chờ, không xoay vòng tài khoản để né giới hạn.
+- Muse từ chối vì chính sách thì bỏ qua, không ép. Hết lượt thì chờ, không xoay vòng tài khoản để né giới hạn. (28/12: riêng server API local, người dùng chốt giữ nhiều tài khoản; server tự chọn tài khoản. Claude không tự thêm hay đăng nhập tài khoản.)
 - Không làm hàng nhái, nhân vật bản quyền, người thật. Không tự tải từ TikTok. Đăng TikTok phải bật nhãn AI.
 - Không đưa key, mật khẩu, email vào code hay file ghi chú.
 
@@ -43,7 +43,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 
 **27/12: xong thêm 3 video** (dép BOY 1735682068399031525, hoodie cá mập 1738438992912483434, áo nỉ ARVEN 1738414221922305079), đã lưu Drive và đăng app. Áo ARVEN màu ngả be hơn ảnh shop.
 
-**Còn nợ (chỉ máy mới làm được, vì `jobs/` nằm ở đó):** 6 món đồ dài `20261223_*`: áo nỉ cổ kẻ 1733660142940751767, sơ mi flannel 1737061143892756469, sơ mi denim 1730317588011846645, bộ nỉ viền trắng 1736450746566083987, quần túi hộp be 1735142126727956384, áo gió GOZIN 1729853817746065767. Tài khoản Muse hết giới hạn video 7 ngày lúc 09:57 ngày 27/12. Cả 6 món đã có ảnh treo đạt, chỉ thiếu video. Khi có lượt: `.venv\Scripts\python.exe lam_tiep.py`.
+**Còn nợ (chỉ máy mới làm được, vì `jobs/` nằm ở đó; người dùng bảo tạm chưa chạy 28/12):** 5 món (GOZIN đã xong 28/12) đồ dài `20261223_*`: áo nỉ cổ kẻ 1733660142940751767, sơ mi flannel 1737061143892756469, sơ mi denim 1730317588011846645, bộ nỉ viền trắng 1736450746566083987, quần túi hộp be 1735142126727956384, áo gió GOZIN 1729853817746065767. Tài khoản Muse hết giới hạn video 7 ngày lúc 09:57 ngày 27/12. Cả 6 món đã có ảnh treo đạt, chỉ thiếu video. Khi có lượt: `.venv\Scripts\python.exe lam_tiep.py`.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?
@@ -51,7 +51,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Có đặt mức hoa hồng tối thiểu 10.000đ/đơn khi chọn sản phẩm không?
 
 ## 6. Code đổi gần đây (25–28/12)
-- 28/12: thêm dịch vụ `local_video_api` (server muse2api ở `D:\local-video-api`, chỉ có ở máy mới). Chi tiết trong `CLAUDE.md`. Chưa tạo video thật qua dịch vụ này. Mặc định vẫn là Muse.
+- 28/12: thêm dịch vụ `local_video_api` (server muse2api, từ 28/12 nằm trong tool ở `local-video-api/`). Chi tiết trong `CLAUDE.md`. Đã làm 1 video thật (áo GOZIN). Từ 28/12 mặc định của tab Chạy tự động là kiểu treo + `local_video_api`; máy kia muốn dùng phải tự cài: trong `local-video-api/` chép `.env.example` thành `.env` (đặt key mới, `MUSE2API_DRIVER=browser`, đường dẫn Chrome), `python -m venv .venv`, `.venv\Scripts\python.exe -m pip install -e ".[dev]"`, rồi người dùng tự thêm tài khoản ở dashboard. Chưa cài thì chọn Muse trong "Tùy chỉnh thêm".
 - `muse_frames.py`: chỉ nhận ảnh có tiêu đề trùng ô vừa bấm (`pick_shown`); ảnh đã có mà chưa tải được thì chờ rồi tải lại, không nhắn Muse.
 - `muse_generate.py`: đọc video từ cửa sổ xem to, tự tải lại trang khi kết nối treo, dừng khi tin chưa gửi được (`unsent`).
 - `core/frames.py`: `close_scene` cắt bối cảnh lại gần (`CLOSE_UP`).

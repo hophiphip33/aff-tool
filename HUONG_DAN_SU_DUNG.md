@@ -50,6 +50,7 @@ Model đang dùng là **`model_betrai_01`**. Model `be_trai_7t` là model mẫu 
 ### Cách nhanh: tab ⚡ Chạy tự động
 1. Chọn **1. Model**, rồi **2. Quần áo** (các sản phẩm đã tải ảnh ở tab 🔎 Tìm sản phẩm).
 2. Chọn **3. Bối cảnh**:
+   - Ô **Kiểu video**: mặc định là **🧥 Treo sản phẩm** (không người mẫu, tool tự chọn bối cảnh và động tác tay). Chọn **🧒 Người mẫu mặc sản phẩm** thì mới hiện hai cách dưới đây.
    - **🖼️ Ảnh gốc cố định** (khuyên dùng): mọi video bắt đầu từ cùng 1 ảnh gốc nên **tóc, nền, ánh sáng, góc máy giống nhau**. Muse đổi trang phục sang sản phẩm trên ảnh gốc rồi cho ảnh cử động (2 lượt Muse).
    - **🎲 Nền ngẫu nhiên**: Muse vẽ cả cảnh từ đầu với 1 ảnh nền ngẫu nhiên (1 lượt Muse, mỗi lần mỗi khác).
 3. Tool tự chọn ảnh sản phẩm, mô tả và màu. Sản phẩm có chữ in thì mở **Tùy chỉnh thêm** và ghi rõ chữ đó vào *Mô tả sản phẩm*.
@@ -110,7 +111,7 @@ Chọn job, chọn **dịch vụ** và **ảnh áo**, chỉ chọn 1 ảnh có �
   - Mỗi lần chạy tốn 1 lượt Muse, mất 5-30 phút.
   - Trong lúc chạy, **không bấm vào cửa sổ Chrome** mà tool mở ra.
   - Phải đăng nhập Muse trước, một lần duy nhất.
-- **API video local (muse2api)**: gọi server ở `D:\local-video-api` thay cho cửa sổ Chrome của tool. `chay_tool.bat` tự bật server.
+- **API video local (muse2api)**: gọi server ở `local-video-api` trong tool thay cho cửa sổ Chrome của tool. `chay_tool.bat` tự bật server.
   - Vẫn tốn lượt của tài khoản Muse trong server. Gửi được nhiều ảnh, nhưng **không gửi được video mẫu**.
   - Chọn dịch vụ mặc định, đổi URL và API key ở tab ⚙️ Cài đặt.
 - **ComfyUI** và **API trả phí**: chưa dùng được. Card đồ họa 4GB không đủ, và chưa chọn dịch vụ trả phí.

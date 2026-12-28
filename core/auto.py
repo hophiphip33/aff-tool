@@ -243,7 +243,8 @@ def remember(settings: dict) -> None:
     cfg = load_config()
     cfg["AUTO"] = {**(cfg.get("AUTO") or {}),       # giữ các khóa khác (vd. kieu_video)
                    **{k: settings.get(k) for k in ("mau_hinh_anh", "mau_hanh_dong", "video_mau", "provider", "nhom_nen",
-                                                    "boi_canh")}}
+                                                    "boi_canh")},
+                   **({"kieu_video": settings["kieu_video"]} if settings.get("kieu_video") else {})}
     save_config(cfg)
 
 
@@ -416,6 +417,7 @@ def _run_frames(job_id: str, settings: dict, product: Path, prov, base_name: str
 # motion_refs/tay_cham_ao_treo.mp4): sản phẩm treo trên móc trước tường đá tối, bàn tay người lớn chạm khoe cổ,
 # cúc, tay áo, gấu. Không có trẻ em trong video. Bật bằng config AUTO.kieu_video = "treo" (hoặc settings["kieu_video"]).
 TREO = "treo"
+KINDS = [("🧥 Treo sản phẩm, bàn tay chạm khoe (không người mẫu)", TREO), ("🧒 Người mẫu mặc sản phẩm", "model")]
 HANGER_VIDEO = "tay_cham_ao_treo.mp4"
 
 

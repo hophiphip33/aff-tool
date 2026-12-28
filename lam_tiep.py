@@ -23,7 +23,7 @@ def make_picture(job: dict) -> Path:
     kind = (mo.product_types(name) or [""])[0]
     scene = auto.pick_scene(auto.scenes_for(mdir, fr.hanger_frames(mdir), name, job.get("boi_canh") or ""))
     out = fr.dress(jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), jdir / "san_pham" / s["anh"],
-                   auto.with_size(s["san_pham"], name), s["mau"], get_provider("muse"), template="treo")
+                   auto.with_size(s["san_pham"], name), s["mau"], get_provider(s["provider"]), template="treo")
     job = load_job(jdir.name)
     job["anh_treo_san"] = out.name
     save_job(job)
@@ -49,7 +49,7 @@ def main() -> int:
                 kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
                 auto.pick_hand_variant = (lambda *a, **k: None) if kind in SMALL else usual
                 s = auto.suggest(job)
-                s.update(provider="muse", kieu_video="treo")
+                s.update(kieu_video="treo")   # dịch vụ: theo mặc định ở tab Cài đặt
                 for line, _ in auto.run(d, s):
                     print(time.strftime("%H:%M"), code[-6:], line, flush=True)
                 job = load_job(d)

@@ -16,3 +16,10 @@ cache/
 *.mp4
 *.rar
 *.zip
+# server API video: cookie tai khoan, key, trinh duyet - KHONG dua len GitHub
+/local-video-api/data/
+/local-video-api/.env
+/local-video-api/textapi.txt
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
