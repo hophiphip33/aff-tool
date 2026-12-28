@@ -16,3 +16,5 @@ cache/
 *.mp4
 *.rar
 *.zip
+# server API video (co key, phien dang nhap, git rieng): KHONG dua len GitHub
+/local-video-api/
