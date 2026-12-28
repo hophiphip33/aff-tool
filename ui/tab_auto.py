@@ -111,6 +111,8 @@ def build_tab():
             cost = (f"Muse: **2 lượt** (thay đồ trên ảnh gốc + cho ảnh cử động), **thêm tối đa 2 lượt mỗi bước** nếu Muse "
                     "tự báo còn lỗi (tool tự yêu cầu sửa hết, lấy bản đã sửa). Mất khoảng 5-60 phút "
                     "(lâu hơn nếu Muse quá tải, tool tự thử lại). Trong lúc đó **không bấm vào cửa sổ Chrome** của tool.")
+            if prov_key == "local_video_api":
+                cost = p.estimate("tao_clip", 1)
             if not hasattr(p, "frames"):
                 ok, msg = False, f"{p.label} chưa hỗ trợ ảnh gốc cố định. Chọn Muse."
         else:

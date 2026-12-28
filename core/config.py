@@ -17,6 +17,9 @@ DEFAULTS = {
     "CREDIT_TOI_DA_MOI_LAN": 3,
     "FFMPEG_DIR": "C:/ffmpeg/bin",
     "VIDEO_OUT_DIR": "G:/My Drive/AI_Videos",   # nơi Chạy tự động lưu video, chia thư mục theo ngày
+    # API video local (muse2api). API key KHÔNG nằm ở đây vì config.json được đồng bộ lên GitHub: xem local_video_api_key().
+    "LOCAL_VIDEO_API": {"URL": "http://127.0.0.1:18610", "SERVER_DIR": "D:/local-video-api",
+                        "TIMEOUT_GIAY": 1800, "POLL_GIAY": 5},
 }
 
 KEY_NAMES = {
@@ -24,6 +27,9 @@ KEY_NAMES = {
     "ANTHROPIC_API_KEY": "Anthropic (Claude, tùy chọn)",
     "VIDEO_API_KEY": "Dịch vụ tạo video (tùy chọn)",
 }
+
+
+LOCAL_KEY = "LOCAL_VIDEO_API_KEY"
 
 
 def load_env() -> None:
@@ -63,6 +69,41 @@ def key_status() -> dict[str, bool]:
     """Chỉ cho biết có key hay không. Không bao giờ trả về giá trị key."""
     load_env()
     return {name: bool(os.environ.get(name, "").strip()) for name in KEY_NAMES}
+
+
+def local_video_api() -> dict:
+    """Cấu hình API video local; thiếu mục nào thì dùng mặc định."""
+    return {**DEFAULTS["LOCAL_VIDEO_API"], **(load_config().get("LOCAL_VIDEO_API") or {})}
+
+
+def local_video_api_key() -> str:
+    """Key của API video local: LOCAL_VIDEO_API_KEY trong .env của tool; chưa có thì đọc MUSE2API_API_KEY trong .env
+    của server (nơi API_SPEC.txt chỉ định). Chỉ dùng để gọi API, không hiện ra giao diện hay log."""
+    load_env()
+    key = os.environ.get(LOCAL_KEY, "").strip()
+    if key:
+        return key
+    try:
+        lines = (Path(local_video_api()["SERVER_DIR"]) / ".env").read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, ValueError):
+        return ""
+    for line in lines:
+        k, _, v = line.partition("=")
+        if k.strip() == "MUSE2API_API_KEY":
+            return v.strip().strip('"').strip("'")
+    return ""
+
+
+def save_env_key(name: str, value: str) -> None:
+    """Ghi 1 key vào .env của tool (file này không đồng bộ lên GitHub), giữ nguyên các dòng khác."""
+    value = value.strip()
+    if not value.isascii() or not value.isprintable() or " " in value:
+        raise ValueError("API key chỉ gồm chữ, số và ký hiệu, không có dấu cách")
+    env = ROOT / ".env"
+    lines = env.read_text(encoding="utf-8").splitlines() if env.exists() else []
+    lines = [l for l in lines if l.partition("=")[0].strip() != name] + [f"{name}={value}"]
+    env.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.environ[name] = value
 
 
 def ffmpeg_path() -> str | None:

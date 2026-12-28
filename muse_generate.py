@@ -28,9 +28,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from core.muse_prompt import DAILY, MAX_FILES, NO_ASK, REFUSAL, REGION, background_note, load_prompt
 from muse_browser import open_context
 
-MAX_FILES = 12   # Muse nhận tối đa 12 file mỗi tin nhắn (đã thấy 13 file thì mất 4 file .webp)
 
 ROOT = Path(__file__).parent
 DRIVE = Path("G:/My Drive/AI_Models/model_betrai_01")
@@ -40,14 +40,6 @@ VID = "[role=log] video"  # chỉ video trong khung chat (avatar Astro cũng là
 
 def human_pause(a: float = 1.0, b: float = 2.5) -> None:
     time.sleep(random.uniform(a, b))
-
-
-def load_prompt(path: Path, **vars) -> str:
-    lines = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.lstrip().startswith("#")]
-    text = "\n".join(lines).strip()
-    for k, v in vars.items():
-        text = text.replace("{" + k + "}", v)
-    return text
 
 
 def snapshot(page, out: Path, tag: str) -> None:
@@ -160,15 +152,12 @@ def is_busy(page) -> bool:
         return False
 
 
-NO_ASK = "Không cần hỏi lại hay chờ xác nhận: hãy tạo video ngay theo đúng yêu cầu trên."
 AUTO_ANSWER = ("Đồng ý. Bạn cứ làm đúng như yêu cầu ở trên, nếu có nhiều phương án thì chọn phương án hợp lý nhất, "
                "và tạo video ngay, không cần hỏi thêm.")
 RETRY_ANSWER = "Bạn thử lại nhé."
 # Muse từ chối hoặc báo vi phạm: KHÔNG tự trả lời ép làm tiếp, để người dùng xem và quyết định
 # Chỉ coi là TỪ CHỐI khi Muse nói rõ về chính sách/vi phạm (không ép Muse làm tiếp). "Không thể tạo lúc này"
 # chung chung là lỗi tạm thời → chờ rồi thử lại, không phải từ chối.
-REFUSAL = ("không được phép", "chính sách", "vi phạm", "nguyên tắc cộng đồng", "tiêu chuẩn cộng đồng", "không phù hợp",
-           "từ chối", "policy", "guideline", "not allowed", "blocked", "an toàn của trẻ")
 OVERLOAD = ("quá tải", "thử lại sau", "đã xảy ra lỗi", "có lỗi", "báo lỗi", "gặp lỗi", "bị lỗi", "không tạo được",
             "không tạo lại", "thử tạo lại", "sau một lúc", "tạm thời", "lúc này", "overload", "try again",
             "something went wrong", "502", "503")
@@ -247,19 +236,10 @@ DONE = ("đã tạo xong", "đã xong", "đã hoàn thành", "đã chỉnh xong"
         "is ready", "here is your", "here's your", "created")
 
 
-REGION = ("quốc gia hoặc khu vực", "quốc gia/khu vực", "không khả dụng ở quốc gia", "không khả dụng tại quốc gia",
-          "not available in your country", "not available in your region")
 REGION_MSG = ("MUSE_CAN_NGUOI_DUNG: het_luot | Muse chặn tạo video theo quốc gia/khu vực của tài khoản "
               "(không phải hết mức sử dụng, nhưng làm tiếp cũng không được): dừng cả loạt.")
 
 
-# 08/12: Muse báo hết lượt bằng CHỮ trong chat (không hiện "hết mức sử dụng" dưới avatar) → tool tưởng quá tải,
-# nhắn "thử lại" mãi. Gặp câu này thì dừng cả loạt.
-DAILY = ("hết lượt tạo video", "hết lượt tạo", "giới hạn lượt tạo", "lượt tạo video theo ngày",
-         # 19/12: giới hạn TUẦN (7 ngày) của tài khoản 5
-         "giới hạn video 7 ngày", "giới hạn video trong 7 ngày", "giới hạn tạo video hàng tuần", "giới hạn tạo video trong 7 ngày",
-         "giới hạn tuần", "weekly limit",
-         "hết hạn mức", "qua ngày mới", "daily limit", "reached your limit", "out of video generations")
 QUOTA_MSG = "MUSE_CAN_NGUOI_DUNG: het_luot | Tài khoản Muse đã hết lượt tạo video (giới hạn ngày hoặc 7 ngày)."
 
 
@@ -723,14 +703,7 @@ def main() -> int:
                 for r in removed:
                     print("  ! Đã bỏ câu trái quy tắc trẻ em:", r[:100])
         if bg_files:
-            names = ", ".join(f"ANH_BOI_CANH_{i + 1}.jpg" for i in range(len(bg_files)))
-            prompt += (f"\n\nẢNH BỐI CẢNH (quan trọng): bối cảnh của video lấy DUY NHẤT từ file {names}. Quay video "
-                       "trong ĐÚNG bối cảnh đó (mặt sàn/mặt đường, tường, đồ vật, hướng ánh sáng), thay cho phông nền "
-                       "trong ảnh người mẫu và ảnh sản phẩm. Các khung hình tham chiếu (file tên doan...) và video "
-                       "tham chiếu CHỈ dùng để học động tác: KHÔNG lấy tường, sàn, phòng hay ánh sáng từ chúng. "
-                       "Ánh sáng theo đúng ảnh bối cảnh: ngoài trời thì là ánh sáng ban ngày tự nhiên ngoài trời. "
-                       "Người mẫu đứng và đi trên đúng mặt sàn/mặt đường trong "
-                       "ảnh, bóng đổ khớp hướng sáng. Không thêm người lạ, không thêm chữ.")
+            prompt += background_note(len(bg_files))
         prompt += "\n\n" + NO_ASK   # giảm việc Muse hỏi lại
 
     out = ROOT / "clips" / f"{datetime.now():%Y%m%d_%H%M%S}_{a.name}"

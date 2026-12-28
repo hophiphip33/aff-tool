@@ -457,6 +457,13 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - **26/12: phân tích chọn sản phẩm** (3.369 sản phẩm Kalodata, 2,1 credit, còn 67,53): áo racing bán yếu; 7 món được chọn là job `20261226_*` (**xong cả 7 video ngày 26/12**). Đề xuất hoa hồng tối thiểu 10.000đ/đơn, **người dùng chưa trả lời**.
 - **27/12: `lam_tiep.py`** làm nốt các món có `job["cho_lam"]`; `--anh` chỉ làm sẵn ảnh treo (ghi `job["anh_treo_san"]`, `_run_hanger` dùng lại, chỉ tốn lượt video). Xong 3 video: dép BOY, hoodie cá mập DEKKRYALONE, áo nỉ ARVEN. Rồi **hết giới hạn video 7 ngày** (09:57); 6 món `20261223_*` còn chờ. Giới hạn tính theo 7 ngày gần nhất nên lượt có vẻ mở dần. Ảnh nguồn có giày Nike thì cắt bỏ giày; áo gió GOZIN `1729853817746065767` CÓ MŨ (mô tả cũ sai, đã sửa).
 
+- **28/12: provider `local_video_api`** (`providers/local_video_api.py`, người dùng yêu cầu): gọi server muse2api ở `D:\local-video-api` (cổng 18610, đặc tả `API_SPEC.txt`) thay cho Chrome của tool. Vẫn tốn lượt tài khoản Muse trong server.
+  - Gửi ảnh JSON data URL đúng thứ tự như `muse_generate.py` (tối đa 12). API không gửi tên file nên prompt được thêm bảng "Ảnh 1: ANH_DAU.jpg…". **Không gửi được video mẫu**, không có vòng tự sửa lỗi của Muse.
+  - `frames("image")` dùng `/v1/images/generations` (async, tối đa 4 ảnh): endpoint này có trong server nhưng không có trong `API_SPEC.txt`.
+  - Cấu hình ở `config.json` → `LOCAL_VIDEO_API`. **Key không nằm trong config.json** (file này lên GitHub): đọc `LOCAL_VIDEO_API_KEY` trong `.env` của tool, không có thì đọc `MUSE2API_API_KEY` trong `.env` của server.
+  - Chỉ gửi lại khi 429; hết giờ/mất mạng lúc gửi thì KHÔNG gửi lại (khỏi tốn lượt). Phần prompt và từ khóa dùng chung với Muse nằm ở `core/muse_prompt.py`.
+  - `chay_tool.bat` tự bật server nếu cổng 18610 chưa mở; máy không có thư mục đó thì bỏ qua. **Chưa tạo video thật qua API.** Test: `tests/test_local_video_api.py`.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**

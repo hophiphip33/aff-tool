@@ -50,7 +50,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Có làm lại hoodie quay gần hơn không (khoảng 2 lượt Muse)?
 - Có đặt mức hoa hồng tối thiểu 10.000đ/đơn khi chọn sản phẩm không?
 
-## 6. Code đổi gần đây (25–26/12)
+## 6. Code đổi gần đây (25–28/12)
+- 28/12: thêm dịch vụ `local_video_api` (server muse2api ở `D:\local-video-api`, chỉ có ở máy mới). Chi tiết trong `CLAUDE.md`. Chưa tạo video thật qua dịch vụ này. Mặc định vẫn là Muse.
 - `muse_frames.py`: chỉ nhận ảnh có tiêu đề trùng ô vừa bấm (`pick_shown`); ảnh đã có mà chưa tải được thì chờ rồi tải lại, không nhắn Muse.
 - `muse_generate.py`: đọc video từ cửa sổ xem to, tự tải lại trang khi kết nối treo, dừng khi tin chưa gửi được (`unsent`).
 - `core/frames.py`: `close_scene` cắt bối cảnh lại gần (`CLOSE_UP`).
