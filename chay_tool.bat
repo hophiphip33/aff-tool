@@ -7,12 +7,11 @@ if not exist ".venv\Scripts\python.exe" (
     python -m venv .venv || goto :loi
     ".venv\Scripts\python.exe" -m pip install -r requirements.txt || goto :loi
 )
-rem API video local: chua chay thi bat ngam. May chua cai (.env, .venv) thi bo qua.
+rem API video local: chua chay thi bat ngam. May khong co thu muc nay thi bo qua.
 call :cong_api && goto :mo_tool
-if not exist "local-video-api\.env" goto :mo_tool
-if not exist "local-video-api\.venv\Scripts\python.exe" goto :mo_tool
+if not exist "D:\local-video-api\start_server.bat" goto :mo_tool
 echo Dang bat API video local (cong 18610)...
-start "muse2api" /min "%~dp0local-video-api\start_server.bat"
+start "muse2api" /min "D:\local-video-api\start_server.bat"
 for /l %%i in (1,1,20) do (
     call :cong_api && goto :mo_tool
     ping -n 2 127.0.0.1 >nul

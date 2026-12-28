@@ -51,7 +51,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Có đặt mức hoa hồng tối thiểu 10.000đ/đơn khi chọn sản phẩm không?
 
 ## 6. Code đổi gần đây (25–28/12)
-- 28/12: thêm dịch vụ `local_video_api` (server muse2api, từ 28/12 nằm trong tool ở `local-video-api/`). Chi tiết trong `CLAUDE.md`. Đã làm 1 video thật (áo GOZIN). Từ 28/12 mặc định của tab Chạy tự động là kiểu treo + `local_video_api`; máy kia muốn dùng phải tự cài: trong `local-video-api/` chép `.env.example` thành `.env` (đặt key mới, `MUSE2API_DRIVER=browser`, đường dẫn Chrome), `python -m venv .venv`, `.venv\Scripts\python.exe -m pip install -e ".[dev]"`, rồi người dùng tự thêm tài khoản ở dashboard. Chưa cài thì chọn Muse trong "Tùy chỉnh thêm".
+- 28/12: thêm dịch vụ `local_video_api` (server muse2api tách riêng ở `D:\local-video-api`, chỉ có ở máy mới). Chi tiết trong `CLAUDE.md`. Đã làm 1 video thật (áo GOZIN). Từ 28/12 mặc định của tab Chạy tự động là kiểu treo + `local_video_api`; **máy không có server thì chọn Muse trong "Tùy chỉnh thêm"** (config.json dùng chung hai máy).
 - `muse_frames.py`: chỉ nhận ảnh có tiêu đề trùng ô vừa bấm (`pick_shown`); ảnh đã có mà chưa tải được thì chờ rồi tải lại, không nhắn Muse.
 - `muse_generate.py`: đọc video từ cửa sổ xem to, tự tải lại trang khi kết nối treo, dừng khi tin chưa gửi được (`unsent`).
 - `core/frames.py`: `close_scene` cắt bối cảnh lại gần (`CLOSE_UP`).

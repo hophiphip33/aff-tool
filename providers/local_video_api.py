@@ -1,6 +1,6 @@
 """Provider gọi API tạo video chạy trên máy này (muse2api, http://127.0.0.1:18610).
 
-Đặc tả: local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
+Đặc tả: D:/local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
 rồi tải file .mp4. API này vẫn dùng tài khoản muse.ai, nên mỗi lần tạo vẫn tốn lượt Muse.
 
 Khác cách điều khiển trình duyệt (providers/muse.py):
