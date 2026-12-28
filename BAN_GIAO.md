@@ -43,7 +43,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 
 **27/12: xong thêm 3 video** (dép BOY 1735682068399031525, hoodie cá mập 1738438992912483434, áo nỉ ARVEN 1738414221922305079), đã lưu Drive và đăng app. Áo ARVEN màu ngả be hơn ảnh shop.
 
-**28/12:** xong 6 món đồ dài `20261223_*` (GOZIN, denim, nỉ cổ kẻ, quần túi hộp, bộ nỉ, flannel), đã đăng app. Đang làm 8 món mới `20261228_*` (job còn `cho_lam` là chưa có video): `lam_tiep.py --kiem-tra`, soi `soi_tay.jpg`, đạt thì `lam_tiep.py --dang <mã>`. Quy tắc mới về bối cảnh và bàn tay: xem cuối phần 28/12 trong `CLAUDE.md`.
+**28/12:** xong 6 món đồ dài `20261223_*` (đã đăng app) và 8 món mới `20261228_*` (Drive `2026-12-28`). 7 món mới đã soi tay và đăng app. **Sweater sọc `1738408253973955861` CHƯA đăng**: áo xoay mà tay không cầm móc; chờ người dùng quyết định làm lại (1 lượt video, ảnh treo còn trong `khung/`) hay dùng luôn. Quy tắc bối cảnh và bàn tay: xem cuối phần 28/12 trong `CLAUDE.md`.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?

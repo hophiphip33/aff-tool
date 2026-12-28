@@ -472,6 +472,8 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - **Bối cảnh treo (28/12, người dùng yêu cầu): đổi mỗi video, không lặp.** Bỏ tỷ lệ 7/3 cho bối cảnh (động tác tay vẫn 7/3). `auto.pick_scene` lấy cái lâu chưa dùng nhất trong các cái hợp món; nhật ký ở `khung_treo/da_dung.json` (Drive, hai máy dùng chung). Kho có 14 bối cảnh: thêm `tuong_vua_be`, `tuong_op_go`, `tuong_xanh_reu`, `tu_trang`, `tu_oc_cho`, `tu_soi_sang` (prompt ở `templates/khung_goc/boi_canh/`), và đưa `tuong_da_01` trở lại (bỏ quyết định 18/12 "chỉ dùng tủ gỗ").
   - **Lỗi bàn tay (28/12, người dùng báo): kéo khóa không khí, tay xuyên vải.** `7_tay_cham.txt` có mục LUẬT BÀN TAY (chỉ ĐẶT PHẲNG hoặc CẦM MÉP vải tự do; không cầm khóa/cúc/dây rút, không véo giữa mặt vải); 3 biến thể `tay_cham_moi/` đã sửa theo. Bản cũ ở `templates/_tam_khong_dung/tay_cham_truoc_28_12/`. Mẫu động tác mới phải theo luật này. Chỉ áp dụng cho video mới, không làm lại video cũ.
   - **Soi bàn tay trước khi đăng app:** `lam_tiep.py --kiem-tra [mã...]` lưu Drive, tạo `jobs/<job>/soi_tay.jpg` (3 khung/giây), chưa đăng app; xem đạt thì `lam_tiep.py --dang <mã...>`. Tab trên giao diện vẫn đăng app ngay như cũ. Claude làm video thì luôn dùng `--kiem-tra`.
+  - **Mạng chậm (28/12):** dưới khoảng 90 KB/s thì video tải hụt và yêu cầu dễ bị "Delivery not confirmed" (Muse chưa nhận, gửi lại được). Đo mạng trước khi chạy loạt; video tải hụt thường còn trong chat, mở lại đúng thread để lấy, đừng tạo lại.
+  - `2_xoay_moc` từng ra lỗi áo tự xoay mà tay không cầm móc: đã thêm luật NẮM CHẮC móc vào `7_tay_cham.txt` và biến thể này (chưa thử với video thật).
   - Tốc độ qua API local: ảnh treo khoảng 0,4 phút, video khoảng 2 phút.
 
 ## Việc tiếp theo
