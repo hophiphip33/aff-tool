@@ -488,6 +488,51 @@ def mark_scene(mdir: Path, scene: Path) -> None:
         log_exception("mark_scene", e)
 
 
+# 29/12 người dùng: nền không được trùng màu sản phẩm (áo đen trong tủ tối thì chìm mất).
+# Màu gần đúng (LAB) của các chữ chỉ màu; cụm dài đứng trước để "xanh rêu" không bị hiểu là "xanh".
+COLOR_LAB = {"xanh navy": (15, 3, -18), "xanh rêu": (38, -4, 18), "xanh xám": (42, -2, -8), "xanh lá": (50, -35, 28),
+             "xanh đen": (15, 3, -18), "xanh than": (15, 3, -18), "đỏ đô": (27, 38, 18), "navy": (15, 3, -18),
+             "rêu": (38, -4, 18), "olive": (42, -4, 22), "đen": (12, 0, 0), "trắng": (93, 0, 2), "kem": (88, 2, 12),
+             "be": (78, 4, 16), "xám": (58, 0, 0), "ghi": (58, 0, 0), "nâu": (38, 15, 22), "xanh": (50, 0, -35),
+             "đỏ": (45, 62, 40), "hồng": (72, 30, 0), "vàng": (82, 5, 65), "tím": (40, 35, -35), "cam": (62, 40, 50)}
+MIN_CONTRAST = 25      # khoảng cách màu tối thiểu giữa nền và sản phẩm (dưới mức này là dễ chìm)
+
+
+def color_lab(mau: str) -> tuple[float, float, float] | None:
+    """Màu chính của sản phẩm = màu được nhắc ĐẦU TIÊN trong ô Màu ("trắng kem phối đỏ đô" → trắng)."""
+    text = (mau or "").lower()
+    hits = [(m.start(), -len(k), k) for k in COLOR_LAB for m in [re.search(rf"\b{k}\b", text)] if m]
+    if not hits:
+        return None
+    at, _, key = min(hits)
+    L, a, b = COLOR_LAB[key]
+    after = text[at + len(key):at + len(key) + 6]
+    L += -14 if after.startswith(" đậm") and L > 20 else 12 if after.startswith(" nhạt") and L < 80 else 0
+    return L, a, b
+
+
+def scene_lab(scene: Path) -> tuple[float, float, float] | None:
+    """Màu phần nền nằm sau lưng sản phẩm (giữa ảnh bối cảnh)."""
+    try:
+        img = cv2.imdecode(np.fromfile(str(scene), np.uint8), cv2.IMREAD_COLOR)      # đường dẫn có dấu vẫn đọc được
+    except (OSError, cv2.error):
+        return None
+    if img is None:
+        return None
+    h, w = img.shape[:2]
+    c = img[int(h * .2):int(h * .6), int(w * .3):int(w * .7)].astype(np.float32) / 255
+    return tuple(float(x) for x in np.median(cv2.cvtColor(c, cv2.COLOR_BGR2LAB).reshape(-1, 3), axis=0))
+
+
+def contrast_scenes(scenes: list[Path], mau: str) -> list[Path]:
+    """Bỏ các bối cảnh gần trùng màu sản phẩm. Trùng hết thì lấy cái khác màu nhất; không rõ màu thì giữ nguyên."""
+    want = color_lab(mau)
+    if want is None or len(scenes) < 2:
+        return scenes
+    far = [(float(np.linalg.norm(np.subtract(lab, want))) if (lab := scene_lab(s)) else 1e9, s) for s in scenes]
+    return [s for d, s in far if d >= MIN_CONTRAST] or [max(far, key=lambda x: x[0])[1]]
+
+
 def pick_scene(scenes: list[Path], used: dict[str, float] | None = None, rng=random) -> Path:
     """Bối cảnh chưa dùng bao giờ trước, rồi tới cái lâu chưa dùng nhất; hòa thì bốc ngẫu nhiên."""
     used = used or {}
@@ -516,9 +561,9 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         raise UserError(f"{prov.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse.")
     ready = job_path(job) / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
     done_in = [s for s in scenes if ready.is_file() and s.stem == job.get("anh_treo_canh")]
-    scene = done_in[0] if done_in else pick_scene(
+    scene = done_in[0] if done_in else pick_scene(contrast_scenes(
         scenes_for(mdir, scenes, (job.get("san_pham") or {}).get("product_name") or "", job.get("boi_canh") or ""),
-        used_scenes(mdir))
+        settings.get("mau") or ""), used_scenes(mdir))
     if not ready.is_file():
         mark_scene(mdir, scene)
     hand = pick_hand_variant(mdir)

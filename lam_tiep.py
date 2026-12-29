@@ -27,8 +27,8 @@ def make_picture(job: dict) -> Path:
     s, name = auto.suggest(job), (job.get("san_pham") or {}).get("product_name") or ""
     mdir, jdir = Path(job["model_dir"]), job_path(job)
     kind = (mo.product_types(name) or [""])[0]
-    scene = auto.pick_scene(auto.scenes_for(mdir, fr.hanger_frames(mdir), name, job.get("boi_canh") or ""),
-                            auto.used_scenes(mdir))
+    scene = auto.pick_scene(auto.contrast_scenes(
+        auto.scenes_for(mdir, fr.hanger_frames(mdir), name, job.get("boi_canh") or ""), s["mau"]), auto.used_scenes(mdir))
     auto.mark_scene(mdir, scene)
     out = fr.dress(jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), jdir / "san_pham" / s["anh"],
                    auto.with_size(s["san_pham"], name), s["mau"], get_provider(s["provider"]), template="treo",

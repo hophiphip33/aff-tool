@@ -47,6 +47,23 @@ class TestBienTheTreo(unittest.TestCase):
             with self.assertRaises(Exception):
                 f("Áo", "khong_co")
 
+    def test_nen_khong_trung_mau_san_pham(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            sc = []
+            for n, c in (("toi", (18, 14, 12)), ("be", (205, 188, 165)), ("go", (150, 95, 55))):
+                sc.append(Path(d) / f"{n}.jpg")
+                Image.new("RGB", (90, 160), c).save(sc[-1])
+            f = lambda mau, s=sc: [x.stem for x in auto.contrast_scenes(s, mau)]  # noqa: E731
+            self.assertEqual(f("đen, dây hồng"), ["be", "go"])
+            self.assertEqual(f("be cát phối nâu đen"), ["toi", "go"])
+            self.assertEqual(f("trắng kem"), ["toi", "go"])
+            self.assertEqual(f(""), ["toi", "be", "go"])              # không rõ màu: giữ nguyên
+            self.assertEqual(f("màu lạ"), ["toi", "be", "go"])
+            self.assertEqual(f("đen", sc[:1]), ["toi"])               # chỉ có 1 bối cảnh / chỉ định sẵn
+        self.assertEqual(auto.color_lab("xanh rêu"), auto.COLOR_LAB["xanh rêu"])
+        self.assertEqual(auto.color_lab("thân đen, tay cam đất"), auto.COLOR_LAB["đen"])
+
     def test_close_scene(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as d:
