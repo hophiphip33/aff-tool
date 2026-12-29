@@ -475,6 +475,8 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - **Mạng chậm (28/12):** dưới khoảng 90 KB/s thì video tải hụt và yêu cầu dễ bị "Delivery not confirmed" (Muse chưa nhận, gửi lại được). Đo mạng trước khi chạy loạt; video tải hụt thường còn trong chat, mở lại đúng thread để lấy, đừng tạo lại.
   - `2_xoay_moc` từng ra lỗi áo tự xoay mà tay không cầm móc: đã thêm luật NẮM CHẮC móc vào `7_tay_cham.txt` và biến thể này (chưa thử với video thật).
   - Tốc độ qua API local: ảnh treo khoảng 0,4 phút, video khoảng 2 phút.
+- **29/12: gửi 3-4 ảnh sản phẩm (người dùng yêu cầu), chỉ kiểu treo.** `job["tu_dong"]["anh_them"]` = tối đa 3 ảnh góc khác trong `san_pham/` (ô "Ảnh góc khác" ở Tùy chỉnh của tab Chạy tự động). Bước ảnh gửi bối cảnh + ảnh chính + 2 góc (server tối đa 4), bước video gửi ảnh treo + ảnh chính + 3 góc; prompt thêm mục "ẢNH GÓC KHÁC" (`frames.extra_views`). Đặt tên file để Muse biết mặt nào: `g_truoc`, `g_sau`, `g_nghieng`, `g_tren`, `g_de`, `g_can`. **Không tự chọn**: ảnh Kalodata hay lẫn màu, phải xem ảnh rồi cắt đúng màu; không có thì gửi 1 ảnh như cũ.
+- **29/12: 15 món boy phố `20261229_*`.** Mạng chập chờn (5 KB/s ↔ 3.700 KB/s) làm tin "Delivery not confirmed", server chờ đủ 15 phút mới báo lỗi. Trước khi gửi phải đo mạng (xuống ≥150, lên ≥50 KB/s). Server bật với biến `MUSE2API_IMAGE_FULLRES_WAIT=120` (chỉ lúc khởi động, chưa ghi vào `.env`). Giày `1735875394607285779` có chữ "DEF-WHTTF": người dùng xác nhận là slogan hàng nội địa, giữ lại.
 
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.

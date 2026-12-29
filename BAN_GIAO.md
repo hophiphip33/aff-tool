@@ -1,7 +1,7 @@
 # Bàn giao cho Claude ở máy kia
 
 File này để Claude trên máy còn lại đọc và làm tiếp. Trả lời người dùng bằng tiếng Việt, ngắn gọn, dễ hiểu (người dùng không phải lập trình viên).
-Cập nhật: 27/12/2026, sáng, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
+Cập nhật: 29/12/2026, chiều, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
 
 ## 1. Đọc gì trước
 1. File này.
@@ -44,6 +44,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 **27/12: xong thêm 3 video** (dép BOY 1735682068399031525, hoodie cá mập 1738438992912483434, áo nỉ ARVEN 1738414221922305079), đã lưu Drive và đăng app. Áo ARVEN màu ngả be hơn ảnh shop.
 
 **28/12:** xong 6 món đồ dài `20261223_*` (đã đăng app) và 8 món mới `20261228_*` (Drive `2026-12-28`). 7 món mới đã soi tay và đăng app. **Sweater sọc `1738408253973955861` CHƯA đăng**: áo xoay mà tay không cầm móc; chờ người dùng quyết định làm lại (1 lượt video, ảnh treo còn trong `khung/`) hay dùng luôn. Quy tắc bối cảnh và bàn tay: xem cuối phần 28/12 trong `CLAUDE.md`.
+
+**29/12:** xong 15/15 món boy phố `20261229_*` (Drive `2026-12-29`), đã soi và đăng app đủ 15. Từ 29/12 kiểu treo gửi được 3-4 ảnh góc của sản phẩm (`tu_dong.anh_them`, xem `CLAUDE.md`). Một tài khoản trong server API local đã báo hết giới hạn video 7 ngày.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?
