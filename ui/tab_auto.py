@@ -87,7 +87,10 @@ def build_tab():
             summary = gr.Markdown()
             with gr.Accordion("Tùy chỉnh thêm (không bắt buộc, tool đã tự điền)", open=False):
                 provider = gr.Radio(PROVIDER_CHOICES, value=_default_provider(), label="Dịch vụ tạo video")
-                img_dd = gr.Dropdown([], label="Ảnh sản phẩm gửi đi (1 ảnh)")
+                img_dd = gr.Dropdown([], label="Ảnh sản phẩm chính (mặt quay ra máy)")
+                extra_dd = gr.Dropdown([], value=[], multiselect=True, max_choices=fr.MAX_EXTRA,
+                                       label=f"Ảnh góc khác gửi kèm: mặt trước/sau/nghiêng (tối đa {fr.MAX_EXTRA}, "
+                                             "phải CÙNG MÀU; chỉ dùng với Treo sản phẩm)")
                 with gr.Row():
                     san_pham = gr.Textbox(label="Mô tả sản phẩm (có chữ in thì ghi rõ chữ)")
                     mau = gr.Textbox(label="Màu")
@@ -195,7 +198,7 @@ def build_tab():
     def on_product(jid, prov_key, ctx, mid, kind):
         blank = [None, gr.update(choices=[], value=None), "", "", gr.update(choices=[], value=None),
                  gr.update(choices=[], value=None), gr.update(choices=[], value=None), "", gr.update(interactive=False),
-                 gr.update(), ""]
+                 gr.update(), "", gr.update(choices=[], value=[])]
         if not jid:
             return blank
         try:
@@ -210,7 +213,7 @@ def build_tab():
                     gr.update(choices=tpls, value=s["mau_hinh_anh"]), gr.update(choices=tpls, value=s["mau_hanh_dong"]),
                     gr.update(choices=refs, value=s["video_mau"]), md, btn,
                     gr.update(choices=_motion_choices(mid), value=s.get("dong_tac")),
-                    _motion_md(mid, s.get("dong_tac"))]
+                    _motion_md(mid, s.get("dong_tac")), gr.update(choices=imgs, value=s["anh_them"])]
         except Exception as e:
             log_exception("auto.product", e)
             blank[7] = "❌ " + friendly(e)
@@ -219,13 +222,13 @@ def build_tab():
     def on_img(jid, name):
         return str(job_path(load_job(jid)) / "san_pham" / name) if jid and name else None
 
-    def on_go(jid, prov_key, img, sp, mu, ti, tm, rv, ctx, frm, mot, kind):
+    def on_go(jid, prov_key, img, sp, mu, ti, tm, rv, ctx, frm, mot, kind, them):
         if not jid:
             yield "❌ Chọn model và quần áo trước.", None, gr.update(interactive=True)
             return
         settings = {"provider": prov_key, "anh": img, "san_pham": sp, "mau": mu, "mau_hinh_anh": ti,
                     "mau_hanh_dong": tm, "video_mau": rv, "boi_canh": ctx, "khung_hinh": frm, "dong_tac": mot,
-                    "kieu_video": kind}
+                    "kieu_video": kind, "anh_them": [n for n in them or [] if n != img]}
         lines = []
         try:
             for line, video in auto.run(jid, settings):
@@ -267,14 +270,15 @@ def build_tab():
     ctx_dd.change(on_ctx, [model_dd, ctx_dd, provider, san_pham, mau, tpl_img, tpl_mot, kind_rd],
                   [bg_md, base_img, summary, run_btn])
     prod_dd.change(on_product, [prod_dd, provider, ctx_dd, model_dd, kind_rd],
-                   [prod_img, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, summary, run_btn, motion_dd, motion_md])
+                   [prod_img, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, summary, run_btn, motion_dd, motion_md,
+                    extra_dd])
     motion_dd.change(_motion_md, [model_dd, motion_dd], motion_md)
     img_dd.change(on_img, [prod_dd, img_dd], prod_img)
     for comp in (provider, san_pham, mau, tpl_img, tpl_mot):
         comp.change(_summary, sum_in, [summary, run_btn])
     run_btn.click(lambda: gr.update(interactive=False), None, run_btn).then(
         on_go, [prod_dd, provider, img_dd, san_pham, mau, tpl_img, tpl_mot, ref_vid, ctx_dd, frames_cb, motion_dd,
-                kind_rd],
+                kind_rd, extra_dd],
         [log_md, result, run_btn])
     make_btn.click(on_make, [model_dd, new_bg], [new_md, new_img, new_path, save_btn, make_btn])
     save_btn.click(on_save, [model_dd, new_path, new_name], [new_md, ctx_dd, bg_md, base_img, save_btn])

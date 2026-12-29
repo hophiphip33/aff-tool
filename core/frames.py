@@ -164,27 +164,58 @@ def save_base(model_dir: Path | str, image: Path, name: str) -> Path:
     return dest
 
 
+# 29/12 người dùng: gửi thêm ảnh mặt trước/sau/nghiêng của CÙNG sản phẩm để Muse khỏi tự đoán mặt khuất.
+MAX_EXTRA = 3          # ảnh góc khác mỗi sản phẩm (cộng ảnh chính là 4)
+MAX_EXTRA_IMAGE = 2    # bước tạo ẢNH: server nhận tối đa 4 ảnh = bối cảnh + sản phẩm + 2 góc khác
+VIEW_NAMES = (("sau", "MẶT SAU"), ("truoc", "MẶT TRƯỚC"), ("nghieng", "GÓC NGHIÊNG"), ("tren", "NHÌN TỪ TRÊN"),
+              ("de", "PHẦN ĐẾ"), ("can", "CẬN CHI TIẾT"))   # đọc từ tên file, ví dụ g_sau.jpg
+
+
+def view_name(path: Path) -> str:
+    words = re.split(r"[^a-z]+", path.stem.lower())
+    return next((label for key, label in VIEW_NAMES if key in words), "góc chụp khác")
+
+
+def extra_views(extra, work: Path, main: str, limit: int) -> tuple[list[Path], str]:
+    """Chép ảnh góc khác thành GOC_1.jpg, GOC_2.jpg... và viết đoạn dặn Muse cách dùng. Không có ảnh thì ([], "")."""
+    extra = [Path(p) for p in extra or ()][:limit]
+    if not extra:
+        return [], ""
+    files = [_copy_as(p, work, f"GOC_{i}") for i, p in enumerate(extra, 1)]
+    note = ("\n\n=== ẢNH GÓC KHÁC CỦA CÙNG SẢN PHẨM ===\n"
+            + "\n".join(f"- {f.name}: {view_name(p)} của chính sản phẩm này." for f, p in zip(files, extra))
+            + "\n- Dùng các ảnh này để biết ĐÚNG hình dạng, họa tiết, chữ in ở từng mặt. Mặt nào lộ ra thì phải khớp "
+              "ảnh của mặt đó, KHÔNG tự nghĩ ra."
+            + f"\n- Mặt quay ra máy và màu sắc vẫn theo {main}. KHÔNG chép hình in của mặt này sang mặt kia."
+            + "\n- Chỉ có MỘT sản phẩm (giày dép: một đôi) trong khung hình, không thêm cái thứ hai. KHÔNG lấy người, "
+              "nền, móc treo hay ánh sáng từ các ảnh góc khác.")
+    return files, note
+
+
 def dress(job_dir: Path, model_dir: Path | str, base: Path, product: Path, san_pham: str, mau: str,
-          provider, template: str = "thay_do") -> Path:
+          provider, template: str = "thay_do", extra=()) -> Path:
     """Bước 2: Muse thay đồ trên ảnh gốc (template="treo": treo sản phẩm lên móc). Trả về ảnh (jobs/<job>/khung/)."""
     work = job_dir / "khung"
-    files = [_copy_as(base, work, "KHUNG_GOC"), _copy_as(product, work, "SAN_PHAM")]
-    img = provider.frames("image", files, fill_template(model_dir, template, san_pham, mau), job_dir / "clips")
+    views, note = extra_views(extra, work, "SAN_PHAM.jpg", MAX_EXTRA_IMAGE)
+    files = [_copy_as(base, work, "KHUNG_GOC"), _copy_as(product, work, "SAN_PHAM")] + views
+    img = provider.frames("image", files, fill_template(model_dir, template, san_pham, mau) + note, job_dir / "clips")
     dest = work / f"{template}_{datetime.now():%Y%m%d_%H%M%S}.jpg"
     shutil.copy2(img, dest)
     return dest
 
 
 def animate(job_dir: Path, model_dir: Path | str, dressed: Path, ref_video: Path | None, san_pham: str, mau: str,
-            provider, dong_tac: str = "", full_prompt: bool = False, template: str = "cu_dong") -> Path:
+            provider, dong_tac: str = "", full_prompt: bool = False, template: str = "cu_dong",
+            extra=()) -> Path:
     """Bước 3: Muse làm ảnh đã mặc sản phẩm cử động theo `dong_tac` (diễn biến từng giây).
     full_prompt=True: `dong_tac` là PROMPT ĐẦY ĐỦ (động tác có di chuyển), dùng thay cho 3_cu_dong.txt.
     Trả về video (lưu trong jobs/<job>/clips/)."""
     work = job_dir / "khung"
-    files = [_copy_as(dressed, work, "ANH_DAU")] + ([ref_video] if ref_video and ref_video.exists() else [])
+    views, note = extra_views(extra, work, "ANH_DAU.jpg", MAX_EXTRA + 1)
+    files = [_copy_as(dressed, work, "ANH_DAU")] + views + ([ref_video] if ref_video and ref_video.exists() else [])
     prompt = (fill_text(model_dir, dong_tac, san_pham, mau) if full_prompt and dong_tac.strip()
               else fill_template(model_dir, template, san_pham, mau, dong_tac))
-    clip = provider.frames("video", files, prompt, job_dir / "clips")
+    clip = provider.frames("video", files, prompt + note, job_dir / "clips")
     dest = job_dir / "clips" / f"muse_{datetime.now():%Y%m%d_%H%M%S}_khung_goc.mp4"
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(clip, dest)

@@ -217,6 +217,7 @@ def suggest(job: dict) -> dict:
     same_img = bool(prev.get("anh")) and img.name == prev.get("anh") if img else False
     return {
         "anh": img.name if img else None,
+        "anh_them": [n for n in prev.get("anh_them") or [] if same_img and n in imgs and n != img.name][:fr.MAX_EXTRA],
         "san_pham": prev.get("san_pham") or short_description(job),
         "mau": prev.get("mau") if same_img and prev.get("mau") else guess_color(job, img),
         "mau_hinh_anh": _pick(tpls, "hinh_anh", last.get("mau_hinh_anh") or "hinh_anh_chan_that.txt"),
@@ -330,7 +331,7 @@ def run(job_id: str, settings: dict) -> Iterator[tuple[str, Path | None]]:
     if (settings.get("boi_canh") or "").startswith(NEN):
         settings["nhom_nen"] = settings["boi_canh"][len(NEN):]
     remember(settings)
-    job["tu_dong"] = {k: settings.get(k) for k in ("anh", "san_pham", "mau")}
+    job["tu_dong"] = {k: settings.get(k) for k in ("anh", "san_pham", "mau", "anh_them")}
     from core.jobs import save_job
     save_job(job)
 
@@ -529,19 +530,23 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
     jdir = job_path(job)
     sp, mau = settings.get("san_pham") or "", settings.get("mau") or ""
     sp = with_size(sp, (job.get("san_pham") or {}).get("product_name") or sp)
+    extra = [p for p in (jdir / "san_pham" / n for n in (settings.get("anh_them") or [])[:fr.MAX_EXTRA])
+             if p.is_file() and p != product]      # ảnh mặt trước/sau/nghiêng gửi kèm
     try:
         yield (f"1/4 Bối cảnh `{scene.name}`. Muse treo sản phẩm lên móc (thường 2-10 phút; "
                "không bấm vào cửa sổ Chrome của tool)"), None
         kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
         hung = ready if ready.is_file() else fr.dress(
-            jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo")
+            jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo", extra=extra)
         set_step(load_job(job_id), "tao_clip", "dang_lam", anh_thay_do=str(hung))
         yield f"   ✅ Đã treo sản phẩm: `{hung.name}`", None
         ref = mdir / "motion_refs" / HANGER_VIDEO
+        if extra:
+            yield f"   📷 Gửi kèm {len(extra) + 1} ảnh sản phẩm: {product.name}, " + ", ".join(p.name for p in extra), None
         yield (f"2/4 Muse làm video bàn tay khoe sản phẩm ~10s (động tác "
                f"`{hand.stem if hand else 'cũ'}`, video mẫu `{HANGER_VIDEO}`)... (thường 3-30 phút)"), None
         clip = fr.animate(jdir, mdir, hung, ref, sp, mau, prov, template="tay_cham",
-                          dong_tac=fr.read_variant(hand) if hand else "")
+                          dong_tac=fr.read_variant(hand) if hand else "", extra=[product, *extra] if extra else ())
     except Exception:
         set_step(load_job(job_id), "tao_clip", "chua_lam")
         raise

@@ -198,6 +198,24 @@ class TestGuiAnh(Base):
         self.assertColors(b2["images"], [(9, 200, 9)])
         self.assertIn("Không có video mẫu đính kèm", b2["prompt"])
 
+    def test_treo_gui_kem_anh_goc_khac(self):
+        """29/12: ảnh = bối cảnh + sản phẩm + 2 góc (server tối đa 4); video = ảnh treo + sản phẩm + 3 góc."""
+        sp = _photo(self.t / "g_sp.jpg", (0, 0, 200))
+        them = [_photo(self.t / n, c) for n, c in (("g_sau.jpg", (200, 200, 0)), ("g_nghieng.jpg", (0, 200, 200)),
+                                                   ("07.jpg", (200, 0, 200)))]
+        with mock.patch.object(fr, "fill_template", lambda *a, **k: "Prompt mẫu."):
+            img = fr.dress(self.t / "job", self.t, _photo(self.t / "goc.jpg", (200, 0, 0)), sp, "áo", "đen", self.prov,
+                           template="treo", extra=them)
+            self.srv.polls = 0
+            fr.animate(self.t / "job", self.t, img, None, "áo", "đen", self.prov, template="tay_cham", extra=[sp, *them])
+        (_, b1), (_, b2) = self.srv.posts
+        self.assertColors(b1["image"], [(200, 0, 0), (0, 0, 200), (200, 200, 0), (0, 200, 200)])
+        self.assertIn("- GOC_1.jpg: MẶT SAU", b1["prompt"])
+        self.assertIn("- GOC_2.jpg: GÓC NGHIÊNG", b1["prompt"])
+        self.assertNotIn("GOC_3.jpg", b1["prompt"])
+        self.assertColors(b2["images"], [(9, 200, 9), (0, 0, 200), (200, 200, 0), (0, 200, 200), (200, 0, 200)])
+        self.assertIn("- GOC_4.jpg: góc chụp khác", b2["prompt"])
+
     def test_tao_anh_qua_4_anh_thi_bao_truoc_khi_gui(self):
         files = [_photo(self.t / f"{i}.jpg", (i, i, i)) for i in range(5)]
         with self.assertRaises(UserError):
