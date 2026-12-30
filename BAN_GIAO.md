@@ -1,7 +1,7 @@
 # Bàn giao cho Claude ở máy kia
 
 File này để Claude trên máy còn lại đọc và làm tiếp. Trả lời người dùng bằng tiếng Việt, ngắn gọn, dễ hiểu (người dùng không phải lập trình viên).
-Cập nhật: 29/12/2026, chiều, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
+Cập nhật: 30/12/2026, chiều, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
 
 ## 1. Đọc gì trước
 1. File này.
@@ -47,7 +47,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 
 **29/12:** xong 15/15 món boy phố `20261229_*` (Drive `2026-12-29`), đã soi và đăng app đủ 15. Từ 29/12 kiểu treo gửi được 3-4 ảnh góc của sản phẩm (`tu_dong.anh_them`, xem `CLAUDE.md`). Một tài khoản trong server API local đã báo hết giới hạn video 7 ngày.
 
-**30/12:** 20 món `20261230_*` (đồ người lớn boy phố + giày) đã có job, ảnh cắt, mô tả; **chưa có video nào**. Muse đẩy cả 2 tài khoản trong server API local sang trang Facebook xác nhận đăng nhập (server báo "muse.ai page did not become ready"; lỗi DNS facebook.com trong trình duyệt server là do server cố ý chặn, không phải mạng). Lúc đó máy bật Proton VPN (IP Nhật). Chờ người dùng đăng nhập lại và nạp lại cookie qua tiện ích trên dashboard. Kalodata còn 14,82 credit.
+**30/12:** xong 20/20 món `20261230_*` (Drive `2026-12-30`), đã soi và đăng app đủ 20. Quần jean ống loe `1735227953036231724` ngả vàng hơn ảnh shop. Người dùng dặn: 30 phút không ra video thì khởi động lại server API local, không tắt VPN; dùng `chay_loat.py` (chỉ chạy được ở máy có server). Kalodata còn 14,82 credit.
 
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?
