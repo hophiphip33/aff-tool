@@ -31,7 +31,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 ## 4. Quy tắc phải giữ
 - **Mỗi lúc chỉ một máy chạy Muse.** Hỏi người dùng máy kia có đang chạy không trước khi bắt đầu.
 - Kiểu video hiện tại: **treo sản phẩm + bàn tay chạm khoe**, khoảng 10s, không người mẫu, máy quay **gần** sản phẩm.
-- Video xong thì tự lưu Drive và tự đăng lên https://app-up-video.hop20032003.workers.dev/ (`auto._finish` làm sẵn).
+- Video xong thì tự lưu Drive và tự đăng lên https://app-up-video.appupvideo.workers.dev/ (`auto._finish` làm sẵn).
 - **Xem khung hình từng video trước khi báo xong**: đúng sản phẩm, màu, chữ. Tool từng lấy nhầm ảnh/video của món trước.
 - Hỏi người dùng trước khi gọi Kalodata nhiều lần (tốn credit).
 - Muse từ chối vì chính sách thì bỏ qua, không ép. Hết lượt thì chờ, không xoay vòng tài khoản để né giới hạn. (28/12: riêng server API local, người dùng chốt giữ nhiều tài khoản; server tự chọn tài khoản. Claude không tự thêm hay đăng nhập tài khoản.)

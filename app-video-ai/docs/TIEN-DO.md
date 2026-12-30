@@ -8,7 +8,7 @@
 - v5: nút Xóa nhiều video cạnh nút Lưu, có hỏi lại.
 - v6: cất video đã tải trên máy (`web/js/cat-may.js`), tự dọn khi xóa, đăng, hết hạn hoặc quá 500 MB.
 - v7: Cài đặt hiện bản cất trong máy (tên, dung lượng) và nút Xóa hết bản cất.
-- v8 (30/12, đã đưa lên web mới https://app-up-video.hop20032003.workers.dev, dạng Workers, tài khoản khác): màn Chọn sản phẩm (`may-chu/san-pham.js`, `web/js/man-chon.js`), đối chiếu video với ảnh sản phẩm (`may-chu/doi-chieu.js`), đường `/api/tool/*` cho tool. Bảng D1 mới tự tạo.
+- v8 (30/12, đã đưa lên web mới https://app-up-video.appupvideo.workers.dev, dạng Workers, tài khoản khác): màn Chọn sản phẩm (`may-chu/san-pham.js`, `web/js/man-chon.js`), đối chiếu video với ảnh sản phẩm (`may-chu/doi-chieu.js`), đường `/api/tool/*` cho tool. Bảng D1 mới tự tạo.
 - Đã bỏ: Google, R2 (đòi thẻ), mã chung.
 
 ## Nghiệm thu
