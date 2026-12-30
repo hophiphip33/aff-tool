@@ -19,6 +19,8 @@ for /l %%i in (1,1,20) do (
 echo API video local chua san sang, van mo tool. Kiem tra cua so muse2api.
 
 :mo_tool
+rem Cho san pham duoc chon tren dien thoai (App Video AI). Thieu khoa trong .env thi cua so nay tu dong.
+start "Cho chon tren dien thoai" /min ".venv\Scripts\python.exe" cho_chon.py
 echo Dang mo tool... Trinh duyet se tu mo trang http://127.0.0.1:7860
 echo Dong cua so nay de tat tool.
 ".venv\Scripts\python.exe" app.py

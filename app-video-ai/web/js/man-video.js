@@ -1,6 +1,6 @@
 // Màn 2 (xem và đăng), màn 3 (sửa), màn 4 (xác nhận xóa).
 import { $, esc, bao, captionDay, chep, hoi, lucNao, sapHet } from './tien-ich.js';
-import { gioChuan, sua, tim, xoa } from './kho.js';
+import { chonSP, gioChuan, kho, sua, tim, xoa } from './kho.js';
 import * as anh from './luu-anh.js';
 
 const KHONG_CON = '<header class="top"><a class="chu" href="#/">‹ Kho video</a></header><div class="trong"><b>Video này không còn</b>Có thể đã hết hạn hoặc vừa bị xóa.</div>';
@@ -13,12 +13,12 @@ export function veXem(goc, id) {
   if (goc.querySelector('video')?.dataset.id !== id) {
     const nguon = anh.nguonPhat(id);
     goc.innerHTML = `<header class="top"><a class="chu" href="#/">‹ Kho video</a><a class="chu" href="#/sua/${id}">Sửa</a></header>
-      <main class="xem"><video data-id="${id}" ${nguon && `src="${nguon}"`} ${v.coAnh ? `poster="/anh/${id}"` : ''} controls playsinline preload="metadata"></video><div id="duoi"></div></main>`;
+      <main class="xem"><div class="${v.soAnhSP ? 'canh' : ''}">${v.soAnhSP ? `<button class="that" data-viec="doi-anh" data-i="0" aria-label="Ảnh sản phẩm, bấm để xem ảnh khác"><img src="/anh-dc/${id}/0" alt="Ảnh sản phẩm thật"><small>Sản phẩm thật${v.soAnhSP > 1 ? ` 1/${v.soAnhSP}` : ''}</small></button>` : ''}<video data-id="${id}" ${nguon && `src="${nguon}"`} ${v.coAnh ? `poster="/anh/${id}"` : ''} controls playsinline preload="metadata"></video></div><div id="duoi"></div></main>`;
     const phim = $('video', goc);
     phim.addEventListener('error', () => { if (phim.src.startsWith('blob:')) phim.src = '/video/' + id; });
   }
   const het = sapHet(v, gioChuan());
-  $('#duoi').innerHTML = `<h2>${esc(v.ten)}</h2>
+  $('#duoi').innerHTML = `${khungDoiChieu(v)}<h2>${esc(v.ten)}</h2>
     <div class="tt">${v.lucTai ? '<span class="g">Đã tải</span><button class="chu" data-viec="bo-tai">Bỏ dấu đã tải</button>' : '<span>Chưa tải</span>'}${v.lucDang ? `<span class="g">Đã đăng ${lucNao(v.lucDang, gioChuan())}</span>` : ''}${het ? `<span class="w">${het}</span>` : ''}</div>
     <div class="cap">${esc(captionDay(v)) || 'Chưa có caption'}</div>
     <div class="two"><button class="btn" id="luu" data-viec="luu"></button><button class="btn" data-viec="caption">Chép caption</button></div>
@@ -26,6 +26,24 @@ export function veXem(goc, id) {
     <div class="two"><button class="btn k" data-viec="dang">${v.lucDang ? 'Bỏ dấu đã đăng' : 'Đã đăng'}</button><button class="btn l do" data-viec="xoa">Xóa</button></div>`;
   anh.canXem(v);
   veNutLuu(id);
+}
+
+// Người dùng tự nhìn ảnh thật và video rồi quyết.
+function khungDoiChieu(v) {
+  if (!v.soAnhSP) return '';
+  if (v.doiChieu) return `<div class="tt"><span class="${v.doiChieu === 'dung' ? 'g' : 'w'}">${v.doiChieu === 'dung' ? 'Đã đối chiếu: đúng sản phẩm' : 'Đã đối chiếu: sai sản phẩm'}</span><button class="chu" data-viec="dc-lai">Đối chiếu lại</button></div>`;
+  return `<section class="dc"><b>Video có đúng sản phẩm không?</b><p>So kiểu dáng, màu, chữ và hình in, túi, khóa, cổ áo.</p>
+    <div class="two"><button class="btn" data-viec="dc-dung">Đúng sản phẩm</button><button class="btn l do" data-viec="dc-sai">Sai sản phẩm</button></div></section>`;
+}
+
+async function baoSai(v, veLai) {
+  const s = (kho.duLieu.sanPham || []).find(x => x.ma === v.maSP), lam = s && ['moi', 'loi', 'xong'].includes(s.trangThai);
+  await sua(v.id, { doiChieu: 'sai' });
+  veLai();
+  if (!lam) return bao('Đã ghi là sai sản phẩm');
+  if (!await hoi({ tieuDe: 'Làm lại video này?', chu: 'Máy tính sẽ làm lại từ đầu, tốn thêm khoảng 2 lượt Muse. Video sai vẫn còn, muốn bỏ thì bấm Xóa.', dongY: 'Làm lại', thoi: 'Không làm lại' })) return;
+  await chonSP(s.ma, true);
+  bao('Đã chọn làm lại');
 }
 
 export function veNutLuu(id) {
@@ -42,7 +60,16 @@ export async function bamXem(e, id, veLai) {
   const viec = e.target.closest('[data-viec]')?.dataset.viec, v = tim(id);
   if (!viec || !v) return;
   try {
-    if (viec === 'luu') {
+    if (viec === 'doi-anh') {
+      const b = e.target.closest('.that'), i = (Number(b.dataset.i) + 1) % v.soAnhSP;
+      b.dataset.i = i; $('img', b).src = `/anh-dc/${id}/${i}`;
+      if (v.soAnhSP > 1) $('small', b).textContent = `Sản phẩm thật ${i + 1}/${v.soAnhSP}`;
+      return;
+    }
+    if (viec === 'dc-dung') { await sua(id, { doiChieu: 'dung' }); bao('Đã ghi là đúng sản phẩm'); }
+    else if (viec === 'dc-lai') await sua(id, { doiChieu: null });
+    else if (viec === 'dc-sai') await baoSai(v, veLai);
+    else if (viec === 'luu') {
       if (anh.trangThai([v]).hong) return anh.thuLai();
       if (dangLuu) return;
       dangLuu = true;

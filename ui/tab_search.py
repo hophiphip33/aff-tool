@@ -45,6 +45,21 @@ def _fmt_money(v) -> str:
         return str(v)
 
 
+def _post_to_phone(model_id: str, rows: list[dict]) -> str:
+    """Tìm xong thì đăng lên app để chọn trên điện thoại. Lỗi đăng không làm mất kết quả tìm."""
+    from core import chon_app
+    from core.batch import done_product_ids
+    if not rows or not chon_app.enabled():
+        return ""
+    try:
+        n = chon_app.post_products(model_id, rows, done_product_ids())
+        return (f"\n\n📱 Đã đăng **{n}** sản phẩm chưa làm lên app: mở **Chọn sản phẩm** trên điện thoại, bấm "
+                "**Làm video** là máy này tự làm.") if n else "\n\n📱 Mọi sản phẩm tìm được đều đã làm, không đăng lên app."
+    except Exception as e:
+        log_exception("search.post_app", e)
+        return f"\n\n⚠️ Chưa đăng được lên app: {friendly(e)}"
+
+
 def build_tab() -> None:
     rows_state = gr.State([])
     plan_ok = gr.State(False)
@@ -158,6 +173,8 @@ def build_tab() -> None:
                         "\n".join(f"- {n[:70]}: {why}" for n, why in res["excluded"]) + "\n</details>"
             if m.is_child:
                 head += "\n\n" + CHILD_NOTICE
+            if not p.mock:
+                head += _post_to_phone(m.id, rows)
             gal = [(r.get("master_image_url"), f"#{i + 1} · {r['tong_diem']} điểm · {_fmt_money(r.get('unit_price'))}đ")
                    for i, r in enumerate(rows) if r.get("master_image_url")]
             tbl = [[i + 1, r.get("product_name"), _fmt_money(r.get("unit_price")), r.get("sales_volumn"),

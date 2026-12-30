@@ -688,7 +688,14 @@ def post_to_app(job: dict, dest: Path) -> str:
         return ""
     try:
         kq = av.upload(dest, short_description(job), base)
-        return f"📱 {'Đã đăng lên' if kq == 'moi' else 'Đã có sẵn trên'} app: {base}"
+        note = ""
+        try:                                    # 30/12: ảnh sản phẩm để đối chiếu với video ngay trên app
+            from core.chon_app import post_compare
+            note = " (kèm ảnh để đối chiếu)" if post_compare(job, dest) else ""
+        except Exception as e:
+            log_exception("doi_chieu", e)
+            note = f" (chưa gửi được ảnh đối chiếu: {e})"
+        return f"📱 {'Đã đăng lên' if kq == 'moi' else 'Đã có sẵn trên'} app: {base}{note}"
     except Exception as e:
         log_exception("app_video", e)
         return (f"⚠️ Chưa đăng được lên app ({e}). Video trên Drive vẫn đủ. "
