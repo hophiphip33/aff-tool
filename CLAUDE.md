@@ -4,4 +4,4 @@
 - App cũ (artifact Video AI Kid) vẫn đang dùng: không sửa, không xoá.
 - Không bao giờ xoá hay di chuyển file gốc trong `Downloads\video ai`. App chỉ được xoá bản sao trên Cloudflare.
 - Không ghi khoá bí mật vào code, tài liệu, Git.
-- Dự án ở `E:\app-video-ai`; cuối phiên đóng gói lên Google Drive.
+- Dự án ở thư mục con `app-video-ai\` của tool aff_tool (từ 30/12/2026), lưu và đồng bộ bằng Git của tool. Bản cũ `D:\app-video-ai` không sửa nữa.
