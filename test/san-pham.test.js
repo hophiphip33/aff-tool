@@ -74,12 +74,12 @@ test('chặn sai khoá, trang khác, dữ liệu sai', async () => {
   assert.equal((await tool('dang', 'POST', { model: 'm', sanPham: [{ ...sp(1), ma: 'x' }] })).status, 400);
 });
 test('giới hạn số sản phẩm chọn, sản phẩm cũ tự ẩn', async () => {
-  for (let i = 0; i < 60; i += 10) await dang(...Array.from({ length: 10 }, (_, k) => i + k));
+  for (let i = 0; i < 110; i += 10) await dang(...Array.from({ length: 10 }, (_, k) => i + k));
   for (let i = 0; i < CHON_TOI_DA; i++) assert.equal((await chon(ma(i))).status, 200);
   assert.match((await (await chon(ma(55))).json()).loi, /chờ làm/);
   sql.exec("UPDATE san_pham SET trang_thai='xong' WHERE trang_thai='chon'");
   sql.prepare('UPDATE san_pham SET luc_chon=? WHERE ma<?').run(Date.now(), ma(CHON_NGAY));
-  assert.equal((await chon(ma(55))).status, 409);
+  assert.match((await (await chon(ma(105))).json()).loi, /Hôm nay/);
   sql.prepare('UPDATE san_pham SET luc_sua=?').run(Date.now() - GIU_SP - 1);
   assert.equal((await kho()).sanPham.length, 0);
 });
