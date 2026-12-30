@@ -34,7 +34,7 @@ export function veKho(goc) {
   chuanBi();
 }
 
-const dau = () => '<header class="top"><h1>App Video AI</h1><a class="chu" href="#/cai-dat">Cài đặt</a></header>';
+const dau = () => '<header class="top"><h1>App Up Video</h1><a class="chu" href="#/cai-dat">Cài đặt</a></header>';
 
 // Lối vào màn chọn sản phẩm; có sản phẩm mới hay đang làm thì ghi rõ.
 function loiSP(d) {
