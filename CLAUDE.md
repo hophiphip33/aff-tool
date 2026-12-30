@@ -490,7 +490,9 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - **30/12: chọn sản phẩm trên điện thoại + đối chiếu (người dùng yêu cầu).** Luồng: tab Tìm sản phẩm tìm thật xong → `core/chon_app.post_products` tự đăng tối đa 30 món chưa làm lên app → người dùng bấm "Làm video" ở màn Chọn sản phẩm (`#/chon`) → `cho_chon.py` (cửa sổ thu nhỏ, `chay_tool.bat` tự bật) nhận, tạo job, chạy bằng `chay_loat.one/run`, đăng video lên app NGAY (không chờ soi tay) → người dùng đối chiếu ảnh sản phẩm với video trên app, bấm Đúng / Sai (sai thì có thể chọn làm lại).
   - Đối chiếu có ở MỌI video tool đăng (`auto.post_to_app` → `post_compare`, gửi đúng ảnh trong `job.tu_dong`). Video chưa đối chiếu không được chọn sẵn để lưu. Người dùng tự nhìn, tool không tự chấm.
   - Khóa `APP_VIDEO_TOOL_KEY` ở `.env` (chỉ máy này có; máy kia muốn dùng thì chép dòng đó sang `.env`), web giữ bản băm `BAM_KHOA_TOOL`. Giới hạn trên web: 50 món chờ, 100 món/24 giờ (người dùng chốt), món chưa chọn ẩn sau 3 ngày. Hết lượt/bị chặn khu vực thì trả món về hàng chờ và dừng hẳn, không thử lại liên tục.
-  - Đã thử trọn vòng với web chạy trên máy (wrangler, phần làm video giả lập); CHƯA thử với web thật và Muse thật. Phải đưa `app-video-ai/dist.zip` lên Cloudflare thì mới dùng được.
+  - Đã thử trọn vòng với web chạy trên máy (wrangler, phần làm video giả lập); CHƯA thử với web thật và Muse thật. Đã đưa lên web MỚI (xem dòng dưới).
+
+- **30/12: web chuyển sang tài khoản Cloudflare mới của người dùng: https://kho-video-hop-39bbf0.hop20032003.workers.dev** (`APP_VIDEO_URL`). Web cũ app-video-ai.pages.dev thuộc tài khoản khác, không dùng nữa. Tài khoản mới không tạo được Pages (lỗi 8000000) nên chạy dạng Workers, cấu hình ở `app-video-ai/wrangler.toml`. Đưa bản mới lên (máy này đã đăng nhập wrangler; hỏi người dùng trước): trong `app-video-ai/` chạy `node --test "test/*.test.js"`, `node dong-goi.mjs`, `npx wrangler deploy`. Không cần tải zip bằng tay nữa.
 
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
