@@ -494,6 +494,11 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 
 - **30/12: web chuyển sang tài khoản Cloudflare mới của người dùng: https://app-up-video.appupvideo.workers.dev** (`APP_VIDEO_URL`). Web cũ app-video-ai.pages.dev thuộc tài khoản khác, không dùng nữa. Tài khoản mới không tạo được Pages (lỗi 8000000) nên chạy dạng Workers, cấu hình ở `app-video-ai/wrangler.toml`. Đưa bản mới lên (máy này đã đăng nhập wrangler; hỏi người dùng trước): trong `app-video-ai/` chạy `node --test "test/*.test.js"`, `node dong-goi.mjs`, `npx wrangler deploy`. Không cần tải zip bằng tay nữa.
 
+- **30/12 (17:41–21:53): lần đầu chạy thật trọn vòng chọn trên điện thoại → Muse → app: 17/17 video xong** (16 món chọn một loạt + 1 món chọn thêm giữa chừng), khoảng 15 phút/món vì Muse hay báo chưa nhận tin.
+  - `cho_chon.py` nhận món là chạy ngay với ảnh tự chọn, không có mô tả. Muốn đẹp thì trước khi bật nó: gọi `cho_chon.prepare(v)` cho từng món trong `chon_app.waiting()`, xem ảnh, cắt mặt người/giày Nike rồi ghi `job["tu_dong"]`.
+  - Giữ lại quần jean `1732769766746392154` (túi in LOUI/VUIT + hoa văn Louis Vuitton, nghi nhái), chờ người dùng quyết.
+  - Server không lên được với lỗi `'NoneType' object has no attribute 'splitlines'`: có chương trình đang chạy mà dòng lệnh chứa ký tự không phải UTF-8. Đã sửa ở `local-video-api/src/muse2api/drivers/browser/chromium.py` (`errors="replace"` trong `_run_scan_command`); chỉ có ở máy này vì server không đồng bộ.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**
