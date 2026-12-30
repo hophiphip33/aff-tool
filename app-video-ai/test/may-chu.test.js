@@ -204,7 +204,7 @@ test('thêm từ app: chặn trang khác, chặn quá nhiều, không gửi nh�
   assert.equal((await web('bat-dau', 'POST', o, 'https://la.test')).status, 403);
   assert.equal((await web('nhip', 'POST', {})).status, 404);
   assert.equal((await web('bat-dau', 'POST', { ...o, dungLuong: 200 * 1048576 })).status, 413);
-  for (let i = 0; i < 60; i++) await themHet(randomBytes(20));
+  for (let i = 0; i < 100; i++) await themHet(randomBytes(20));
   assert.equal((await web('bat-dau', 'POST', o)).status, 429);
   assert.ok((await guiHet(randomBytes(20))).id); // máy Windows không bị chặn theo
 });

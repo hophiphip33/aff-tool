@@ -22,7 +22,7 @@ Mặc định chọn video chưa tải, tối đa 10 video và 150 MB mỗi lư�
 Video tải xong được cất vào Cache của trình duyệt (`video-cat`), lần sau mở đọc từ máy. Dọn mỗi khi app làm mới danh sách: video đã xóa, hết hạn, đã đăng thì bỏ bản cất; quá 500 MB thì bỏ bản cũ nhất. App không mở thì không dọn. iPhone tự xóa hoặc không cho cất thì app tải từ mạng như thường.
 
 ## Bảo mật
-Không mã (Hưng quyết, đã biết): ai có link cũng xem, sửa, xoá được bản sao. Nút Thêm video trong app không cần khoá, nên ai có link cũng đưa video lên được; chặn bớt: chỉ nhận từ chính trang app, không nhận thêm từ app khi 24 giờ qua đã có 60 video, mỗi file 100 MB, kho 900 MB. Đường gửi của máy Windows và nhịp báo vẫn cần khoá; khoá chỉ nằm trên máy Windows, mã hoá theo tài khoản Windows, máy chủ chỉ giữ bản băm. Chặn máy tìm kiếm lập chỉ mục. Link không phải là bảo mật.
+Không mã (Hưng quyết, đã biết): ai có link cũng xem, sửa, xoá được bản sao. Nút Thêm video trong app không cần khoá, nên ai có link cũng đưa video lên được; chặn bớt: chỉ nhận từ chính trang app, không nhận thêm từ app khi 24 giờ qua đã có 100 video, mỗi file 100 MB, kho 900 MB. Đường gửi của máy Windows và nhịp báo vẫn cần khoá; khoá chỉ nằm trên máy Windows, mã hoá theo tài khoản Windows, máy chủ chỉ giữ bản băm. Chặn máy tìm kiếm lập chỉ mục. Link không phải là bảo mật.
 Mất khoá (cài lại Windows): tạo khoá mới, thay `BAM_KHOA` trong `may-chu/cau-hinh.js`, đưa bản mới lên.
 
 ## Sao lưu

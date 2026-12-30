@@ -8,7 +8,7 @@ export const CHON_NGAY = 100;                    // so san pham chon trong 24 gi
 export const CO_DOAN = 5 * 1024 * 1024;          // moi doan video trong kho KV
 export const TRAN_FILE = 100 * 1024 * 1024;      // mot video toi da
 export const TRAN_KHO = 900 * 1024 * 1024;       // KV mien phi 1 GB cho ca tai khoan
-export const TRAN_NGAY = 60;                     // them tu app khong can khoa nen chan so video moi 24 gio
+export const TRAN_NGAY = 100;                    // them tu app khong can khoa nen chan so video moi 24 gio
 export const NHO_TRUNG = 30 * 86400e3;           // nho video cu de khong nhan lai
 export const CAI_DAT_GOC = {
   mau: '{t\u00ean s\u1ea3n ph\u1ea9m}, xem \u1edf gi\u1ecf h\u00e0ng nh\u00e9!',
