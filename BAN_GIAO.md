@@ -47,6 +47,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 
 **29/12:** xong 15/15 món boy phố `20261229_*` (Drive `2026-12-29`), đã soi và đăng app đủ 15. Từ 29/12 kiểu treo gửi được 3-4 ảnh góc của sản phẩm (`tu_dong.anh_them`, xem `CLAUDE.md`). Một tài khoản trong server API local đã báo hết giới hạn video 7 ngày.
 
+**30/12:** 20 món `20261230_*` (đồ người lớn boy phố + giày) đã có job, ảnh cắt, mô tả; **chưa có video nào**. Muse đẩy cả 2 tài khoản trong server API local sang trang Facebook xác nhận đăng nhập (server báo "muse.ai page did not become ready"; lỗi DNS facebook.com trong trình duyệt server là do server cố ý chặn, không phải mạng). Lúc đó máy bật Proton VPN (IP Nhật). Chờ người dùng đăng nhập lại và nạp lại cookie qua tiện ích trên dashboard. Kalodata còn 14,82 credit.
+
 **Chờ người dùng trả lời:**
 - 3 màu bomber Quỷ Nam Nữ (đỏ đô, navy, rêu) không còn trên app, vẫn còn trên Drive: có đăng lại không?
 - Có làm lại hoodie quay gần hơn không (khoảng 2 lượt Muse)?

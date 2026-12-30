@@ -431,7 +431,7 @@ def size_hint(product_name: str) -> str:
     """18/12 người dùng: kiểu treo làm cả đồ người lớn. Tên có từ trẻ em (cho bé, bé trai, kids…) hoặc khoảng cân
     nặng/tuổi của trẻ → cỡ trẻ em; còn lại → cỡ người lớn."""
     from kalodata.fit import CHILD, parse_age_ranges, parse_kg_ranges
-    t = normalize(product_name or "")
+    t = re.sub(r"baby (blue|pink)|baby ?tee", " ", normalize(product_name or ""))   # tên màu/kiểu áo, không phải đồ trẻ em
     kg, age = parse_kg_ranges(t), parse_age_ranges(t)
     child = (re.search(CHILD, t) is not None or (kg and max(b for _, b in kg) <= 45)
              or (age and max(b for _, b in age) <= 14))

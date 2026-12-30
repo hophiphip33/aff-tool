@@ -11,6 +11,7 @@ class TestCoSanPham(unittest.TestCase):
     def test_doan_co(self):
         self.assertEqual(size_hint("Áo khoác gió 2 mặt hình in 3D sắc nét"), SIZE_ADULT)
         self.assertEqual(size_hint("Áo thun nam form rộng"), SIZE_ADULT)
+        self.assertEqual(size_hint("Áo Khoác Varsity BABY BLUE Syntee"), SIZE_ADULT)
         self.assertEqual(size_hint("áo polo dài tay thu đông cho bé 18-45kg"), SIZE_CHILD)
         self.assertEqual(size_hint("Bộ Bé Trai Polo Kẻ Ngang"), SIZE_CHILD)
         self.assertEqual(size_hint("Set đồ 2-8 tuổi"), SIZE_CHILD)
