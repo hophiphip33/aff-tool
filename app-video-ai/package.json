@@ -1,0 +1,14 @@
+{
+  "name": "app-video-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "dong-goi": "node dong-goi.mjs",
+    "may-thu": "wrangler pages dev dist --port 5178 --kv KHO --d1 SO --compatibility-date 2026-12-01 --persist-to .wrangler/thu"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "wrangler": "^4.177.0"
+  }
+}

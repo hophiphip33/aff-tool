@@ -1,0 +1,13 @@
+// Dau van tay SHA-256 cua khoa gui. Khoa that chi nam tren may Windows.
+export const BAM_KHOA = 'be81bc7d9310e972f2925bb5c2172872a218c2a08bc1ae2c4d1d2faa32fc74ae';
+export const CO_DOAN = 5 * 1024 * 1024;          // moi doan video trong kho KV
+export const TRAN_FILE = 100 * 1024 * 1024;      // mot video toi da
+export const TRAN_KHO = 900 * 1024 * 1024;       // KV mien phi 1 GB cho ca tai khoan
+export const TRAN_NGAY = 60;                     // them tu app khong can khoa nen chan so video moi 24 gio
+export const NHO_TRUNG = 30 * 86400e3;           // nho video cu de khong nhan lai
+export const CAI_DAT_GOC = {
+  mau: '{t\u00ean s\u1ea3n ph\u1ea9m}, xem \u1edf gi\u1ecf h\u00e0ng nh\u00e9!',
+  hashtag: '#thoitrangnam',
+  hashtagBe: '#thoitrangtreem',
+  soNgay: 2,
+};
