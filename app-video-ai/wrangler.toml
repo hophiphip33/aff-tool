@@ -1,5 +1,5 @@
 # Web App Video AI tren tai khoan Cloudflare moi (30/12/2026). Dua len: node dong-goi.mjs && npx wrangler deploy
-name = "kho-video-hop-39bbf0"
+name = "app-up-video"
 main = "may-chu/index.js"
 workers_dev = true
 preview_urls = false

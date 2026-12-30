@@ -15,7 +15,7 @@
     "TIMEOUT_GIAY": 1800,
     "POLL_GIAY": 5
   },
-  "APP_VIDEO_URL": "https://kho-video-hop-39bbf0.hop20032003.workers.dev",
+  "APP_VIDEO_URL": "https://app-up-video.hop20032003.workers.dev",
   "TIM_WIN": {
     "top_deep": 8,
     "so_video_toi_da": 10,
