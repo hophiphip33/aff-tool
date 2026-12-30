@@ -3,7 +3,7 @@ export const BAM_KHOA = 'be81bc7d9310e972f2925bb5c2172872a218c2a08bc1ae2c4d1d2fa
 // Khoa cua tool lam video (dang san pham, nhan viec). Khoa that nam o .env cua tool.
 export const BAM_KHOA_TOOL = 'fd6b09352862c4a194b4e3bdd0aa7da87f12a58523a268f0e9c2f00dc60dd231';
 export const GIU_SP = 3 * 86400e3;               // san pham chua chon tu an sau 3 ngay
-export const CHON_TOI_DA = 20;                   // so san pham cho lam cung luc
+export const CHON_TOI_DA = 50;                   // so san pham cho lam cung luc
 export const CHON_NGAY = 50;                     // so san pham chon trong 24 gio
 export const CO_DOAN = 5 * 1024 * 1024;          // moi doan video trong kho KV
 export const TRAN_FILE = 100 * 1024 * 1024;      // mot video toi da
