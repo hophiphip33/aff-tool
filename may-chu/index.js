@@ -1,7 +1,9 @@
 // Máy chủ App Video AI. Cần: KHO (KV, chứa video), SO (D1, chứa dữ liệu), ASSETS (trang web).
-import { BAM_KHOA, CO_DOAN, TRAN_FILE, TRAN_KHO, TRAN_NGAY } from './cau-hinh.js';
+import { BAM_KHOA, BAM_KHOA_TOOL, CO_DOAN, GIU_SP, TRAN_FILE, TRAN_KHO, TRAN_NGAY } from './cau-hinh.js';
 import { traVideo, khoaDoan, khoaAnh, soDoan, coDoan } from './doan-video.js';
 import * as so from './so.js';
+import * as sp from './san-pham.js';
+import * as dc from './doi-chieu.js';
 import { docTenFile, linkSP, taoCaption, taoHashtag } from '../chung/ten-file.js';
 
 const NGAY = 86400e3;
@@ -21,7 +23,7 @@ export default {
 
 async function dinhTuyen(req, env, ctx) {
   const url = new URL(req.url), p = url.pathname.split('/').slice(1), m = req.method;
-  if (!['api', 'video', 'anh'].includes(p[0])) return env.ASSETS.fetch(req);
+  if (!['api', 'video', 'anh', 'anh-sp', 'anh-dc'].includes(p[0])) return env.ASSETS.fetch(req);
   const nguon = req.headers.get('origin');
   if (nguon && nguon !== url.origin) throw new Loi(403, 'Không cho phép');
 
@@ -30,6 +32,8 @@ async function dinhTuyen(req, env, ctx) {
 
   if (p[0] !== 'api') {
     if (m !== 'GET' && m !== 'HEAD') throw new Loi(405, 'Không cho phép');
+    if (p[0] === 'anh-sp') return traAnhSP(env, p[1], gio);
+    if (p[0] === 'anh-dc') return traAnhDC(env, p[1], Number(p[2]), gio);
     const v = p.length === 2 && await so.timVideo(db, p[1], gio);
     if (!v) throw new Loi(404, 'Video này không còn trong kho');
     const r = p[0] === 'video' ? await traVideo(req, env.KHO, v, ctx) : await traAnh(env.KHO, v);
@@ -39,6 +43,7 @@ async function dinhTuyen(req, env, ctx) {
 
   const duong = `${m} ${p.slice(1).map((x, i) => (i ? '*' : x)).join('/')}`;
   if (p[1] === 'gui') return gui(req, env, p, gio);
+  if (p[1] === 'tool') return tool(req, env, p, url, gio);
   if (p[1] === 'them') {
     // Thêm từ app, không cần khoá: chỉ nhận từ chính trang này.
     if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
@@ -51,20 +56,25 @@ async function dinhTuyen(req, env, ctx) {
       await phaiCo(db, p[2], gio);
       await so.suaVideo(db, p[2], { luc_xoa: gio });
       return json({ xong: true });
+    case 'PATCH san-pham/*': {
+      if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
+      return json(await chonSanPham(req, db, p[2], gio));
+    }
     case 'PUT cai-dat': return json(await luuCaiDat(req, db));
   }
   throw new Loi(404, 'Không có trang này');
 }
 
 /* ---------- phần dùng trên điện thoại ---------- */
-const raNgoai = v => ({
+const raNgoai = (v, x) => ({
   id: v.id, tenFile: v.ten_file, ten: v.ten, caption: v.caption, hashtag: v.hashtag, link: linkSP(v.ma_sp),
   co: v.dung_luong, coAnh: !!v.co_anh, lucLen: v.luc_len, hetHan: v.het_han, lucTai: v.luc_tai, lucDang: v.luc_dang,
+  maSP: v.ma_sp, soAnhSP: x?.so_anh || 0, doiChieu: x?.ket_qua || null,
 });
 
 async function xemKho(db, gio) {
-  const [ds, caiDat, nhip, dung] = await Promise.all([so.danhSach(db, gio), so.docCaiDat(db), so.docNhip(db), so.dungLuongKho(db, gio)]);
-  return { gio, videos: ds.map(raNgoai), caiDat, nhip, kho: { dung, tran: TRAN_KHO } };
+  const [ds, caiDat, nhip, dung, sanPham, nhipTool, doiChieu] = await Promise.all([so.danhSach(db, gio), so.docCaiDat(db), so.docNhip(db), so.dungLuongKho(db, gio), sp.danhSach(db, gio), so.docNhipTool(db), dc.tatCa(db, gio)]);
+  return { gio, videos: ds.map(v => raNgoai(v, doiChieu.get(v.ten_file))), caiDat, nhip, kho: { dung, tran: TRAN_KHO }, sanPham: sanPham.map(sp.raNgoai), nhipTool };
 }
 
 async function phaiCo(db, id, gio) {
@@ -75,7 +85,13 @@ async function phaiCo(db, id, gio) {
 
 async function suaMot(req, db, id, gio) {
   const o = await than(req);
-  await phaiCo(db, id, gio);
+  const v = await phaiCo(db, id, gio);
+  if ('doiChieu' in o) {
+    if (!['dung', 'sai', null].includes(o.doiChieu)) throw new Loi(400, 'Dữ liệu gửi lên không đúng');
+    if (!await dc.tim(db, v.ten_file)) throw new Loi(404, 'Video này không có ảnh sản phẩm để đối chiếu');
+    await dc.ghiKetQua(db, v.ten_file, o.doiChieu);
+    return raNgoai(v, await dc.tim(db, v.ten_file));
+  }
   const doi = {};
   if ('ten' in o) { doi.ten = chu(o.ten, 200); if (!doi.ten) throw new Loi(400, 'Tên không được để trống'); }
   if ('caption' in o) doi.caption = chu(o.caption, 2000);
@@ -84,7 +100,7 @@ async function suaMot(req, db, id, gio) {
   if ('daDang' in o) doi.luc_dang = o.daDang ? gio : null;
   if (!Object.keys(doi).length) throw new Loi(400, 'Không có gì để sửa');
   await so.suaVideo(db, id, doi);
-  return raNgoai(await phaiCo(db, id, gio));
+  return raNgoai(await phaiCo(db, id, gio), await dc.tim(db, v.ten_file));
 }
 
 async function luuCaiDat(req, db) {
@@ -103,6 +119,79 @@ async function traAnh(kv, v) {
   return b && new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=172800, immutable' } });
 }
 
+/* ---------- sản phẩm chờ chọn ---------- */
+async function chonSanPham(req, db, ma, gio) {
+  const o = await than(req);
+  if (typeof o.chon !== 'boolean') throw new Loi(400, 'Dữ liệu gửi lên không đúng');
+  if (!sp.laMa(ma) || !await sp.tim(db, ma, gio)) throw new Loi(404, 'Sản phẩm này không còn trong danh sách');
+  const loi = await sp.chon(db, ma, o.chon, gio);
+  if (loi) throw new Loi(409, loi);
+  return sp.raNgoai(await sp.tim(db, ma, gio));
+}
+
+async function traAnhSP(env, ma, gio) {
+  const s = sp.laMa(ma) && await sp.tim(env.SO, ma, gio);
+  const b = s && s.co_anh && await env.KHO.get(sp.khoaAnhSP(ma), { type: 'arrayBuffer', cacheTtl: 3600 });
+  if (!b) throw new Loi(404, 'Không có ảnh');
+  return new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=172800' } });
+}
+
+async function traAnhDC(env, id, i, gio) {
+  const v = await so.timVideo(env.SO, id || '', gio), x = v && await dc.tim(env.SO, v.ten_file);
+  const b = x && i >= 0 && i < x.so_anh && await env.KHO.get(dc.khoaAnhDC(x.ma_anh, i), { type: 'arrayBuffer', cacheTtl: 3600 });
+  if (!b) throw new Loi(404, 'Không có ảnh');
+  return new Response(b, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=3600' } });
+}
+
+// Đường riêng của tool làm video, khoá khác với khoá gửi của máy Windows.
+async function tool(req, env, p, url, gio) {
+  if (await bam(req.headers.get('x-khoa-tool') || '') !== (env.BAM_KHOA_TOOL_THU || BAM_KHOA_TOOL)) throw new Loi(401, 'Sai khoá tool');
+  const db = env.SO, viec = `${req.method} ${p[2]}`;
+  if (viec === 'GET cho') {
+    const nhip = await so.docNhipTool(db);
+    if (!(gio - nhip?.luc < 90e3)) await so.ghi(db, 'nhip-tool', { luc: gio });
+    return json({ viec: await sp.viecCho(db, chu(url.searchParams.get('may') || '', 100)) });
+  }
+  const o = await than(req);
+  if (viec === 'POST dang') {
+    // Mỗi lần tối đa 10 món, vì Cloudflare miễn phí giới hạn số lần gọi kho trong một yêu cầu.
+    if (!Array.isArray(o.sanPham) || !o.sanPham.length || o.sanPham.length > 10) throw new Loi(400, 'Mỗi lần gửi 1 đến 10 sản phẩm');
+    const ds = o.sanPham.map(x => {
+      if (!x || !sp.laMa(x.ma) || !x.duLieu || typeof x.duLieu !== 'object' || JSON.stringify(x.duLieu).length > 8000) throw new Loi(400, 'Sản phẩm không hợp lệ');
+      return { ma: x.ma, ten: chu(x.ten, 300), duLieu: x.duLieu, anh: docAnh(x.anh) };
+    });
+    await Promise.all(ds.filter(s => s.anh).map(s => catKho(env.KHO, sp.khoaAnhSP(s.ma), s.anh, { expirationTtl: 3 * GIU_SP / 1000 })));
+    await sp.them(db, ds.map(s => ({ ...s, coAnh: !!s.anh })), chu(o.model, 100), gio);
+    return json({ xong: true });
+  }
+  if (viec === 'POST doi-chieu') {
+    const file = chu(o.tenFile, 300);
+    if (!file || !Array.isArray(o.anh) || !o.anh.length || o.anh.length > 4) throw new Loi(400, 'Cần tên file và 1 đến 4 ảnh');
+    const anh = o.anh.map(docAnh), maAnh = crypto.randomUUID();
+    if (anh.some(a => !a)) throw new Loi(400, 'Ảnh không hợp lệ');
+    await Promise.all(anh.map((a, i) => catKho(env.KHO, dc.khoaAnhDC(maAnh, i), a, { expirationTtl: 5 * 86400 })));
+    await dc.them(db, file, maAnh, anh.length, gio);
+    return json({ xong: true });
+  }
+  if (!sp.laMa(p[3])) throw new Loi(404, 'Không có trang này');
+  const may = chu(o.may, 100);
+  if (viec === 'POST nhan') return json({ nhan: await sp.nhan(db, p[3], may, gio) });
+  if (viec === 'POST bao-lai') {
+    if (!['chon', 'xong', 'loi'].includes(o.trangThai)) throw new Loi(400, 'Sai trạng thái');
+    return json({ xong: await sp.baoLai(db, p[3], may, o.trangThai, chu(o.ghiChu || '', 300), gio) });
+  }
+  throw new Loi(404, 'Không có trang này');
+}
+
+function docAnh(s) {
+  if (!s) return null;
+  if (typeof s !== 'string' || s.length > 200e3) throw new Loi(400, 'Ảnh không hợp lệ');
+  let b;
+  try { b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); } catch { throw new Loi(400, 'Ảnh không hợp lệ'); }
+  if (b[0] !== 0xff || b[1] !== 0xd8) throw new Loi(400, 'Ảnh không hợp lệ');
+  return b;
+}
+
 /* ---------- nhận video: từ máy Windows (có khoá) hoặc từ nút Thêm trong app ---------- */
 async function gui(req, env, p, gio) {
   const khoa = req.headers.get('x-khoa-gui') || '';
@@ -119,7 +208,7 @@ async function nhanVideo(req, env, p, gio, tuApp) {
   const db = env.SO, viec = `${req.method} ${p[2]}`;
   if (viec === 'POST bat-dau') return batDau(await than(req), db, gio, tuApp);
 
-  const v = await so.timDangGui(db, p[3]);
+  const v = p[3] && await so.timDangGui(db, p[3]);
   if (!v) throw new Loi(404, 'Lượt gửi này không còn');
   const ttl = { expirationTtl: Math.max(60, Math.ceil((v.het_han - gio) / 1000)) };
 

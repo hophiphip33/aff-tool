@@ -1,5 +1,7 @@
 // Sổ dữ liệu (D1): mỗi video một dòng, cộng bảng cài đặt.
 import { CAI_DAT_GOC, NHO_TRUNG } from './cau-hinh.js';
+import { BANG_SP } from './san-pham.js';
+import { BANG_DC } from './doi-chieu.js';
 
 const BANG = [
   `CREATE TABLE IF NOT EXISTS video (
@@ -8,6 +10,8 @@ const BANG = [
     co_anh INTEGER NOT NULL DEFAULT 0, xong INTEGER NOT NULL DEFAULT 0,
     luc_len INTEGER NOT NULL, het_han INTEGER NOT NULL, luc_tai INTEGER, luc_dang INTEGER, luc_xoa INTEGER)`,
   'CREATE TABLE IF NOT EXISTS cai_dat (khoa TEXT PRIMARY KEY, gia_tri TEXT NOT NULL)',
+  BANG_SP,
+  BANG_DC,
 ];
 let sanSang;
 export function moSo(db) {
@@ -54,3 +58,4 @@ export const ghi = (db, khoa, o) => db.prepare(
   'INSERT INTO cai_dat (khoa,gia_tri) VALUES (?,?) ON CONFLICT(khoa) DO UPDATE SET gia_tri=excluded.gia_tri').bind(khoa, JSON.stringify(o)).run();
 export const docCaiDat = async db => ({ ...CAI_DAT_GOC, ...(await doc(db, 'chung')) });
 export const docNhip = db => doc(db, 'nhip');
+export const docNhipTool = db => doc(db, 'nhip-tool');

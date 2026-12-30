@@ -9,7 +9,7 @@ const chonTay = new Map(); // id -> true/false khi Hưng tự bấm; không có 
 const TAB = { chua: ['Chưa đăng', v => !v.lucDang], da: ['Đã đăng', v => v.lucDang], het: ['Tất cả', () => true] };
 
 const hien = () => kho.duLieu.videos.filter(TAB[tab][1]);
-const duocChon = v => chonTay.get(v.id) ?? (!v.lucTai && !v.lucDang);
+const duocChon = v => chonTay.get(v.id) ?? (!v.lucTai && !v.lucDang && !(v.soAnhSP && v.doiChieu !== 'dung')); // chưa đối chiếu thì không chọn sẵn
 const daChon = () => hien().filter(duocChon);
 
 export function veKho(goc) {
@@ -24,7 +24,7 @@ export function veKho(goc) {
   const nhom = Map.groupBy ? Map.groupBy(ds, v => ngayVN(v.lucLen)) : ds.reduce((m, v) => m.set(ngayVN(v.lucLen), [...(m.get(ngayVN(v.lucLen)) || []), v]), new Map());
   goc.innerHTML = dau() + khungThem() +
     `<div class="tabs" role="tablist">${Object.entries(TAB).map(([k, [ten, loc]]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${ten} ${d.videos.filter(loc).length}</button>`).join('')}</div>` +
-    nhac(d) + '<main class="ds">' +
+    loiSP(d) + nhac(d) + '<main class="ds">' +
     (ds.length ? [...nhom].map(([ma, vs]) => {
       const het = vs.every(duocChon);
       return `<div class="day"><span>${tenNgay(ma, gio)} <small>${vs.length} video</small></span><button class="chu" data-ngay="${ma}">${het ? 'Bỏ chọn' : 'Chọn hết'}</button></div>` + vs.map(v => hang(v, gio)).join('');
@@ -35,6 +35,13 @@ export function veKho(goc) {
 }
 
 const dau = () => '<header class="top"><h1>App Video AI</h1><a class="chu" href="#/cai-dat">Cài đặt</a></header>';
+
+// Lối vào màn chọn sản phẩm; có sản phẩm mới hay đang làm thì ghi rõ.
+function loiSP(d) {
+  const ds = d.sanPham || [], dem = t => ds.filter(s => t.includes(s.trangThai)).length, moi = dem(['moi']), lam = dem(['chon', 'dang_lam']);
+  const chu = [moi && `${moi} sản phẩm mới`, lam && `${lam} đang làm`].filter(Boolean).join(', ');
+  return `<a class="loi-sp" href="#/chon"><b>Chọn sản phẩm làm video</b><span>${chu || 'Chưa có sản phẩm mới'} ›</span></a>`;
+}
 
 function nhac(d) {
   const n = [];
@@ -63,7 +70,7 @@ function dungLaiAnh(goc) {
 
 function hang(v, gio) {
   const het = sapHet(v, gio), chon = duocChon(v);
-  const dong = [gioVN(v.lucLen), v.lucDang ? '<span class="g">Đã đăng</span>' : v.lucTai ? '<span class="g">Đã tải</span>' : 'chưa tải', het && `<span class="w">${het}</span>`].filter(Boolean).join(' · ');
+  const dong = [gioVN(v.lucLen), v.lucDang ? '<span class="g">Đã đăng</span>' : v.lucTai ? '<span class="g">Đã tải</span>' : 'chưa tải', v.soAnhSP && (v.doiChieu === 'dung' ? '<span class="g">Đúng sản phẩm</span>' : `<span class="w">${v.doiChieu ? 'Sai sản phẩm' : 'Chưa đối chiếu'}</span>`), het && `<span class="w">${het}</span>`].filter(Boolean).join(' · ');
   return `<div class="it"><button class="th" data-mo="${v.id}" tabindex="-1" aria-hidden="true">${v.coAnh ? `<img data-anh="${v.id}" src="/anh/${v.id}" alt="" loading="lazy" onerror="this.replaceWith('▶')">` : '▶'}</button><button class="mo" data-mo="${v.id}"><b>${esc(v.ten)}</b><small>${dong}</small></button>` +
     `<div class="nhanh">${v.link ? `<a class="chu" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Mở TikTok</a>` : ''}<button class="chu" data-cap="${v.id}">Chép caption</button></div>` +
     `<button class="ck" role="checkbox" aria-checked="${chon}" aria-label="Chọn ${esc(v.ten)}" data-chon="${v.id}"><i>${chon ? '✓' : ''}</i></button></div>`;

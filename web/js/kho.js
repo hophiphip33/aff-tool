@@ -53,4 +53,9 @@ export async function xoa(id) {
   kho.duLieu.videos = kho.duLieu.videos.filter(v => v.id !== id);
   don(kho.duLieu.videos);
 }
+export async function chonSP(ma, chon) {
+  luot++;
+  const s = await goi('san-pham/' + ma, 'PATCH', { chon });
+  Object.assign(kho.duLieu.sanPham.find(x => x.ma === ma) || {}, s);
+}
 export async function luuCaiDat(o) { luot++; kho.duLieu.caiDat = await goi('cai-dat', 'PUT', o); }
