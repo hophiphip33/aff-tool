@@ -40,6 +40,9 @@ Mức thử: THẬT = link thật hoặc máy thật; GIẢ LẬP = trên máy t
 Kiểm thêm: test tự động 47/47; mất mạng, kho trống, 60 video, tải lỗi (GIẢ LẬP); lưu cài đặt, chặn gửi không khoá, tua video (THẬT).
 Chưa thử: khởi động lại Windows xem chương trình tự chạy; nút Rollback trên Cloudflare.
 
+v12 (31/12): giới hạn 200 món chờ, 200 món chọn/ngày, 200 video/ngày. Đã đưa lên web.
+v13 (31/12): nhận ảnh đối chiếu của video nào thì món đó tự rời màn chọn (`daCoVideo`), khỏi bị bấm làm lần nữa. Test 58/58. CHƯA đưa lên web.
+
 ## Việc còn treo
 - Hỏi Hưng: gỡ trang thử `thu-app-video-ai`, xoá 10 bản sao ở Drive `App Video AI - thu nghiem`.
 - Hashtag đồ trẻ em `#thoitrangtreem` là phần thêm ngoài yêu cầu, sửa được trong Cài đặt.

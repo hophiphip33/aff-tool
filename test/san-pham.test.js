@@ -96,12 +96,12 @@ test('chặn sai khoá, trang khác, dữ liệu sai', async () => {
   assert.equal((await tool('dang', 'POST', { model: 'm', sanPham: [{ ...sp(1), ma: 'x' }] })).status, 400);
 });
 test('giới hạn số sản phẩm chọn, sản phẩm cũ tự ẩn', async () => {
-  for (let i = 0; i < 110; i += 10) await dang(...Array.from({ length: 10 }, (_, k) => i + k));
+  for (let i = 0; i < CHON_NGAY + 10; i += 10) await dang(...Array.from({ length: 10 }, (_, k) => i + k));
   for (let i = 0; i < CHON_TOI_DA; i++) assert.equal((await chon(ma(i))).status, 200);
-  assert.match((await (await chon(ma(55))).json()).loi, /chờ làm/);
+  assert.match((await (await chon(ma(CHON_TOI_DA + 5))).json()).loi, /chờ làm/);
   sql.exec("UPDATE san_pham SET trang_thai='xong' WHERE trang_thai='chon'");
   sql.prepare('UPDATE san_pham SET luc_chon=? WHERE ma<?').run(Date.now(), ma(CHON_NGAY));
-  assert.match((await (await chon(ma(105))).json()).loi, /Hôm nay/);
+  assert.match((await (await chon(ma(CHON_NGAY + 5))).json()).loi, /Hôm nay/);
   sql.prepare('UPDATE san_pham SET luc_sua=?').run(Date.now() - GIU_SP - 1);
   assert.equal((await kho()).sanPham.length, 0);
 });
@@ -117,6 +117,7 @@ test('đối chiếu ảnh sản phẩm với video', async () => {
   assert.equal((await goi('/api/video/' + id, 'PATCH', { doiChieu: 'dung' })).status, 404);
   assert.equal((await tool('doi-chieu', 'POST', { tenFile: file, anh: [JPG, JPG] })).status, 200);
   assert.deepEqual([(await v()).soAnhSP, (await v()).doiChieu], [2, null]);
+  assert.equal((await kho()).sanPham.find(s => s.ma === ma(1)).trangThai, 'xong'); // có video rồi thì rời màn chọn
   assert.equal((await goi(`/anh-dc/${id}/1`, 'GET')).status, 200);
   assert.equal((await goi(`/anh-dc/${id}/2`, 'GET')).status, 404);
   assert.equal((await goi('/api/video/' + id, 'PATCH', { doiChieu: 'bay' })).status, 400);
@@ -151,10 +152,10 @@ test('gửi link: món đang có trong danh sách thì giữ thông tin; chặn 
   assert.deepEqual([(await viec())[0].model, (await viec())[0].duLieu.unit_price], ['m1', 150000]);
   assert.equal((await link(dai(2), false, null)).status, 403);
   assert.equal((await link(dai(2), false, 'https://la.test')).status, 403);
-  sql.prepare("UPDATE san_pham SET trang_thai='loi'").run();
+  sql.prepare("UPDATE san_pham SET trang_thai='loi', luc_chon=NULL").run();
   for (let i = 10; i < 10 + CHON_TOI_DA; i++) assert.equal((await link(dai(i))).status, 200);
-  assert.equal((await link(dai(99))).status, 409);
-  assert.ok(!(await kho()).sanPham.some(s => s.ma === ma(99)));
+  assert.equal((await link(dai(CHON_TOI_DA + 49))).status, 409);
+  assert.ok(!(await kho()).sanPham.some(s => s.ma === ma(CHON_TOI_DA + 49)));
 });
 test('đọc link TikTok', async () => {
   const den = (...ds) => { let i = 0; return async () => new Response(null, ds[i] ? { status: 302, headers: { location: ds[i++] } } : { status: 200 }); };

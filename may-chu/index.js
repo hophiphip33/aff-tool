@@ -192,6 +192,7 @@ async function tool(req, env, p, url, gio) {
     if (anh.some(a => !a)) throw new Loi(400, 'Ảnh không hợp lệ');
     await Promise.all(anh.map((a, i) => catKho(env.KHO, dc.khoaAnhDC(maAnh, i), a, { expirationTtl: 5 * 86400 })));
     await dc.them(db, file, maAnh, anh.length, gio);
+    await sp.daCoVideo(db, file.split('_')[0], gio);
     return json({ xong: true });
   }
   if (!sp.laMa(p[3])) throw new Loi(404, 'Không có trang này');

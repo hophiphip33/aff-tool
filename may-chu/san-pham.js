@@ -15,7 +15,7 @@ export const laMa = s => /^\d{12,25}$/.test(s || '');
 const CON = "(trang_thai IN ('chon','dang_lam') OR (trang_thai<>'an' AND luc_sua>?))";
 export const tim = (db, ma, gio) => db.prepare(`SELECT * FROM san_pham WHERE ma=? AND ${CON}`).bind(ma, gio - GIU_SP).first();
 export const danhSach = async (db, gio) =>
-  (await db.prepare(`SELECT * FROM san_pham WHERE ${CON} ORDER BY luc_len DESC, rowid LIMIT 200`).bind(gio - GIU_SP).all()).results;
+  (await db.prepare(`SELECT * FROM san_pham WHERE ${CON} ORDER BY luc_len DESC, rowid LIMIT 600`).bind(gio - GIU_SP).all()).results;
 
 const so = x => (Number.isFinite(Number(x)) ? Number(x) : null);
 export const raNgoai = s => {
@@ -78,6 +78,9 @@ export async function nhan(db, ma, may, gio) {
     "UPDATE san_pham SET trang_thai='dang_lam', may=?, ghi_chu='', luc_sua=? WHERE ma=? AND (trang_thai='chon' OR (trang_thai='dang_lam' AND may=?))")
     .bind(may, gio, ma, may).run()) > 0;
 }
+// Video làm ngoài hàng chờ cũng tính: đã có video thì món rời khỏi màn chọn, khỏi bị bấm làm lần nữa.
+export const daCoVideo = (db, ma, gio) =>
+  db.prepare("UPDATE san_pham SET trang_thai='xong', ghi_chu='', luc_sua=? WHERE ma=? AND trang_thai IN ('moi','loi','chon')").bind(gio, ma).run();
 export async function baoLai(db, ma, may, tt, ghiChu, gio) {
   return doi(await db.prepare("UPDATE san_pham SET trang_thai=?, ghi_chu=?, luc_sua=? WHERE ma=? AND trang_thai='dang_lam' AND may=?")
     .bind(tt, ghiChu, gio, ma, may).run()) > 0;

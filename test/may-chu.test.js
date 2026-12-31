@@ -6,7 +6,7 @@ import mayChu from '../may-chu/index.js';
 import { docKhoang } from '../may-chu/doan-video.js';
 import { dongSo } from '../may-chu/so.js';
 import { KhoVideo } from '../may-chu/kho-video.js';
-import { CO_DOAN, TRAN_KHO } from '../may-chu/cau-hinh.js';
+import { CO_DOAN, TRAN_KHO, TRAN_NGAY } from '../may-chu/cau-hinh.js';
 
 const bam = b => createHash('sha256').update(b).digest('hex');
 const KHOA = 'khoa-chi-de-test';
@@ -239,7 +239,7 @@ test('thêm từ app: chặn trang khác, chặn quá nhiều, không gửi nh�
   assert.equal((await web('bat-dau', 'POST', o, 'https://la.test')).status, 403);
   assert.equal((await web('nhip', 'POST', {})).status, 404);
   assert.equal((await web('bat-dau', 'POST', { ...o, dungLuong: 200 * 1048576 })).status, 413);
-  for (let i = 0; i < 100; i++) await themHet(randomBytes(20));
+  for (let i = 0; i < TRAN_NGAY; i++) await themHet(randomBytes(20));
   assert.equal((await web('bat-dau', 'POST', o)).status, 429);
   assert.ok((await guiHet(randomBytes(20))).id); // máy Windows không bị chặn theo
 });
