@@ -64,3 +64,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - `core/auto.py`: `scenes_for` chọn bối cảnh hợp món (`job["boi_canh"]` hoặc `khung_treo/hop_loai.json`).
 - `app_upload.py`, `core/app_video.py`: tự đăng video lên app.
 - Kiểm tra sau khi lấy code: `.venv\Scripts\python.exe -m unittest discover -s tests`.
+
+## 31/12 tối: đang làm hàng chờ trên app
+- `cho_chon.py` đang chạy trên DESKTOP-TKDAH9P, còn 44 món lúc 17:50, món nào cũng đã cắt ảnh và ghi mô tả (`job.tu_dong`). Máy khác đừng chạy Muse.
+- 11 món bị giữ lại (hiện "lỗi" kèm lý do trên app): 8 món nghi nhái thương hiệu, 3 món Kalodata chỉ có ảnh phiếu bảo hành.
+- Bài học: ảnh bìa nhỏ không đọc được chữ. Trước khi đăng app phải phóng to món có thêu/in chữ để bắt hàng nhái (Versace, Dsquared2, Paris Saint-Germain, Hydrogen, Karl Lagerfeld, Burberry).
