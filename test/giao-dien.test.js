@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { captionDay, chiaLuot, esc, ngayVN, sapHet, tenNgay } from '../web/js/tien-ich.js';
 import { kho } from '../web/js/kho.js';
-import { veChon } from '../web/js/man-chon.js';
+import { ruotChon } from '../web/js/man-chon.js';
 
 const MB = 1048576;
 test('chia lượt: tối đa 10 video và 150 MB, không sót', () => {
@@ -31,11 +31,11 @@ test('caption và chống chèn mã', () => {
   assert.ok(!/[<>"]/.test(esc('<img src="x">')));
 });
 test('màn chọn sản phẩm: có video rồi thì ẩn, chọn làm lại thì hiện', () => {
-  const sp = (ma, trangThai, ghiChu = '') => ({ ma, ten: 'SP' + ma, trangThai, ghiChu, lucLen: 0 }), goc = {};
-  const ve = (...ds) => { kho.duLieu = { sanPham: ds }; veChon(goc); return [...goc.innerHTML.matchAll(/<b>SP(\d)/g)].map(m => m[1]); };
+  const sp = (ma, trangThai, ghiChu = '') => ({ ma, ten: 'SP' + ma, trangThai, ghiChu, lucLen: 0 });
+  const ve = (...ds) => { kho.duLieu = { sanPham: ds }; return [...ruotChon().matchAll(/<b>SP(\d)/g)].map(m => m[1]); };
   assert.deepEqual(ve(sp('1', 'moi'), sp('2', 'chon'), sp('3', 'dang_lam'), sp('4', 'loi'), sp('5', 'xong')), ['1', '2', '3', '4']);
   assert.deepEqual(ve(sp('5', 'chon')), ['5']);
   assert.deepEqual(ve(sp('5', 'xong', 'Video ở trên Drive, chưa đăng được lên app')), ['5']);
   assert.deepEqual(ve(sp('5', 'xong')), []);
-  assert.match(goc.innerHTML, /Không còn sản phẩm nào/);
+  assert.match(ruotChon(), /Không còn sản phẩm nào/);
 });

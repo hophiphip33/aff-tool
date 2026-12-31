@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import mayChu from '../may-chu/index.js';
 import { dongSo } from '../may-chu/so.js';
+import { docLink } from '../may-chu/doc-link.js';
 import { CHON_NGAY, CHON_TOI_DA, GIU_SP } from '../may-chu/cau-hinh.js';
 
 const KHOA = 'khoa-chi-de-test';
@@ -102,4 +103,44 @@ test('đối chiếu ảnh sản phẩm với video', async () => {
   // sai thì chọn làm lại được dù sản phẩm đã xong
   await chon(ma(1)); await nhan(1); await tool('bao-lai/' + ma(1), 'POST', { may: 'A', trangThai: 'xong' });
   assert.equal((await chon(ma(1))).status, 200);
+});
+const link = (l, lamLai, origin = 'https://x.test') => goi('/api/san-pham-link', 'POST', { link: l, lamLai }, origin ? { origin } : {});
+const dai = i => `https://shop.tiktok.com/view/product/${ma(i)}?region=VN&locale=vi`;
+test('gửi link: vào hàng chờ, tool nhận rồi điền tên và ảnh', async () => {
+  const r = await (await link('Xem nè ' + dai(1))).json();
+  assert.deepEqual([r.ma, r.trangThai, r.coAnh], [ma(1), 'chon', false]);
+  assert.equal((await link(dai(1))).status, 409); // gửi hai lần không làm hai lần
+  const [v] = await viec();
+  assert.deepEqual([v.ma, v.model, v.duLieu], [ma(1), '', {}]);
+  const tt = { may: 'A', sanPham: { ten: 'Áo thật', duLieu: { product_name: 'Áo thật', unit_price: 9 }, anh: JPG } };
+  assert.equal((await (await tool('thong-tin/' + ma(1), 'POST', tt)).json()).xong, false); // chưa nhận việc thì không ghi
+  await nhan(1);
+  assert.equal((await (await tool('thong-tin/' + ma(1), 'POST', tt)).json()).xong, true);
+  const [s] = (await kho()).sanPham;
+  assert.deepEqual([s.ten, s.gia, s.coAnh, s.trangThai], ['Áo thật', 9, true, 'dang_lam']);
+  await tool('bao-lai/' + ma(1), 'POST', { may: 'A', trangThai: 'xong' });
+  assert.equal((await (await link(dai(1))).json()).daCoVideo, true);
+  assert.deepEqual(await viec(), []);
+  assert.equal((await (await link(dai(1), true)).json()).trangThai, 'chon');
+});
+test('gửi link: món đang có trong danh sách thì giữ thông tin; chặn trang khác, quá giới hạn', async () => {
+  await dang(1);
+  await link(dai(1));
+  assert.deepEqual([(await viec())[0].model, (await viec())[0].duLieu.unit_price], ['m1', 150000]);
+  assert.equal((await link(dai(2), false, null)).status, 403);
+  assert.equal((await link(dai(2), false, 'https://la.test')).status, 403);
+  sql.prepare("UPDATE san_pham SET trang_thai='loi'").run();
+  for (let i = 10; i < 10 + CHON_TOI_DA; i++) assert.equal((await link(dai(i))).status, 200);
+  assert.equal((await link(dai(99))).status, 409);
+  assert.ok(!(await kho()).sanPham.some(s => s.ma === ma(99)));
+});
+test('đọc link TikTok', async () => {
+  const den = (...ds) => { let i = 0; return async () => new Response(null, ds[i] ? { status: 302, headers: { location: ds[i++] } } : { status: 200 }); };
+  const cam = async () => { throw new Error('không được gọi mạng'); };
+  for (const l of [ma(1), dai(1), `http://www.tiktok.com/shop/vn/pdp/ao-khoac/${ma(1)}`, `www.tiktok.com/view/product/${ma(1)}?a=1`]) assert.equal((await docLink(l, cam)).ma, ma(1), l);
+  assert.equal((await docLink('Mua ngay https://vt.tiktok.com/ZSabc/?page=TikTokShop nhé', den('https://www.tiktok.com/x', dai(1)))).ma, ma(1));
+  for (const l of ['chào', 'https://shopee.vn/ao-123', 'https://tiktok.com.la.test/view/product/' + ma(1), 'https://latiktok.com/view/product/' + ma(1)]) assert.ok((await docLink(l, cam)).loi, l);
+  assert.match((await docLink('https://vt.tiktok.com/a/', den('https://www.tiktok.com/@ai/video/7300000000000000000'))).loi, /không phải link sản phẩm/);
+  assert.ok((await docLink('https://vt.tiktok.com/a/', den('https://la.test/product/' + ma(1)))).loi); // không đi ra ngoài TikTok
+  assert.match((await docLink('https://vt.tiktok.com/a/', cam)).loi, /chưa trả lời/);
 });
