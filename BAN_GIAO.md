@@ -65,7 +65,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - `app_upload.py`, `core/app_video.py`: tự đăng video lên app.
 - Kiểm tra sau khi lấy code: `.venv\Scripts\python.exe -m unittest discover -s tests`.
 
-## 31/12 tối: đang làm hàng chờ trên app
-- `cho_chon.py` đang chạy trên DESKTOP-TKDAH9P, còn 44 món lúc 17:50, món nào cũng đã cắt ảnh và ghi mô tả (`job.tu_dong`). Máy khác đừng chạy Muse.
+## 31/12 tối: hàng chờ trên app đã làm xong
+- Xong hết lúc 21:17 ngày 31/12 (51 video trong phiên). 56 video đang chờ người dùng đối chiếu trên app. `cho_chon.py` vẫn mở trên DESKTOP-TKDAH9P để nhận món mới; máy khác đừng chạy Muse.
+- CHƯA đưa lên web: bản web cho món đã có video tự rời màn chọn (đã viết, test đạt 58/58), chờ người dùng đồng ý.
 - 11 món bị giữ lại (hiện "lỗi" kèm lý do trên app): 8 món nghi nhái thương hiệu, 3 món Kalodata chỉ có ảnh phiếu bảo hành.
 - Bài học: ảnh bìa nhỏ không đọc được chữ. Trước khi đăng app phải phóng to món có thêu/in chữ để bắt hàng nhái (Versace, Dsquared2, Paris Saint-Germain, Hydrogen, Karl Lagerfeld, Burberry).
