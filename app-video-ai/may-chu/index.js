@@ -3,6 +3,7 @@ import { BAM_KHOA, BAM_KHOA_TOOL, CO_DOAN, GIU_SP, TRAN_FILE, TRAN_KHO, TRAN_NGA
 import { traVideo, khoaDoan, khoaAnh, soDoan, coDoan } from './doan-video.js';
 import * as so from './so.js';
 import * as sp from './san-pham.js';
+import { docLink } from './doc-link.js';
 import * as dc from './doi-chieu.js';
 import { docTenFile, linkSP, taoCaption, taoHashtag } from '../chung/ten-file.js';
 
@@ -59,6 +60,10 @@ async function dinhTuyen(req, env, ctx) {
     case 'PATCH san-pham/*': {
       if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
       return json(await chonSanPham(req, db, p[2], gio));
+    }
+    case 'POST san-pham-link': {
+      if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
+      return json(await themTuLink(req, db, gio));
     }
     case 'PUT cai-dat': return json(await luuCaiDat(req, db));
   }
@@ -129,6 +134,16 @@ async function chonSanPham(req, db, ma, gio) {
   return sp.raNgoai(await sp.tim(db, ma, gio));
 }
 
+async function themTuLink(req, db, gio) {
+  const o = await than(req), { ma, loi } = await docLink(chu(o.link, 2000));
+  if (loi) throw new Loi(400, loi);
+  const cu = await sp.tim(db, ma, gio);
+  if (cu?.trang_thai === 'xong' && o.lamLai !== true) return { ma, daCoVideo: true };
+  const hong = await sp.themLink(db, ma, gio);
+  if (hong) throw new Loi(409, hong);
+  return sp.raNgoai(await sp.tim(db, ma, gio));
+}
+
 async function traAnhSP(env, ma, gio) {
   const s = sp.laMa(ma) && await sp.tim(env.SO, ma, gio);
   const b = s && s.co_anh && await env.KHO.get(sp.khoaAnhSP(ma), { type: 'arrayBuffer', cacheTtl: 3600 });
@@ -156,11 +171,8 @@ async function tool(req, env, p, url, gio) {
   if (viec === 'POST dang') {
     // Mỗi lần tối đa 10 món, vì Cloudflare miễn phí giới hạn số lần gọi kho trong một yêu cầu.
     if (!Array.isArray(o.sanPham) || !o.sanPham.length || o.sanPham.length > 10) throw new Loi(400, 'Mỗi lần gửi 1 đến 10 sản phẩm');
-    const ds = o.sanPham.map(x => {
-      if (!x || !sp.laMa(x.ma) || !x.duLieu || typeof x.duLieu !== 'object' || JSON.stringify(x.duLieu).length > 8000) throw new Loi(400, 'Sản phẩm không hợp lệ');
-      return { ma: x.ma, ten: chu(x.ten, 300), duLieu: x.duLieu, anh: docAnh(x.anh) };
-    });
-    await Promise.all(ds.filter(s => s.anh).map(s => catKho(env.KHO, sp.khoaAnhSP(s.ma), s.anh, { expirationTtl: 3 * GIU_SP / 1000 })));
+    const ds = o.sanPham.map(docSP);
+    await Promise.all(ds.map(s => catAnhSP(env, s)));
     await sp.them(db, ds.map(s => ({ ...s, coAnh: !!s.anh })), chu(o.model, 100), gio);
     return json({ xong: true });
   }
@@ -175,6 +187,11 @@ async function tool(req, env, p, url, gio) {
   }
   if (!sp.laMa(p[3])) throw new Loi(404, 'Không có trang này');
   const may = chu(o.may, 100);
+  if (viec === 'POST thong-tin') {
+    const s = docSP({ ...o.sanPham, ma: p[3] });
+    await catAnhSP(env, s);
+    return json({ xong: await sp.ghiThongTin(db, p[3], may, s) });
+  }
   if (viec === 'POST nhan') return json({ nhan: await sp.nhan(db, p[3], may, gio) });
   if (viec === 'POST bao-lai') {
     if (!['chon', 'xong', 'loi'].includes(o.trangThai)) throw new Loi(400, 'Sai trạng thái');
@@ -182,6 +199,12 @@ async function tool(req, env, p, url, gio) {
   }
   throw new Loi(404, 'Không có trang này');
 }
+
+function docSP(x) {
+  if (!x || !sp.laMa(x.ma) || !x.duLieu || typeof x.duLieu !== 'object' || JSON.stringify(x.duLieu).length > 8000) throw new Loi(400, 'Sản phẩm không hợp lệ');
+  return { ma: x.ma, ten: chu(x.ten, 300), duLieu: x.duLieu, anh: docAnh(x.anh) };
+}
+const catAnhSP = (env, s) => s.anh && catKho(env.KHO, sp.khoaAnhSP(s.ma), s.anh, { expirationTtl: 3 * GIU_SP / 1000 });
 
 function docAnh(s) {
   if (!s) return null;

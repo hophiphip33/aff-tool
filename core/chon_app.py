@@ -107,6 +107,13 @@ def claim(ma: str) -> bool:
     return bool(call(f"nhan/{ma}", {"may": MAY})["nhan"])
 
 
+def send_info(ma: str, prod: dict, image: str) -> None:
+    """Món gửi bằng link chưa có tên, ảnh trên app: gửi bù để người dùng nhận ra."""
+    call(f"thong-tin/{ma}", {"may": MAY, "sanPham": {
+        "ten": clean_name(prod.get("product_name") or "Sản phẩm"), "anh": jpg(image, 320) if image else "",
+        "duLieu": {k: prod.get(k) for k in PRODUCT_FIELDS} | {"product_id": ma}}})
+
+
 def report(ma: str, status: str, note: str = "") -> None:
     call(f"bao-lai/{ma}", {"may": MAY, "trangThai": status, "ghiChu": note[:300]})
 

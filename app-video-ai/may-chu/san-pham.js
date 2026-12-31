@@ -1,4 +1,5 @@
 // Sản phẩm chờ chọn: tool trên máy tính đăng lên, người dùng chọn trên điện thoại, tool nhận về làm video.
+// Hoặc người dùng dán link, app cho vào hàng chờ luôn.
 // Trạng thái: moi -> chon -> dang_lam -> xong | loi. Tool gửi 'chon' để trả lại hàng chờ.
 import { CHON_NGAY, CHON_TOI_DA, GIU_SP } from './cau-hinh.js';
 
@@ -47,6 +48,19 @@ export async function chon(db, ma, bat, gio) {
   const r = await db.prepare("UPDATE san_pham SET trang_thai='chon', ghi_chu='', may=NULL, luc_chon=?, luc_sua=? WHERE ma=? AND trang_thai IN ('moi','loi','xong')").bind(gio, gio, ma).run();
   return doi(r) ? '' : 'Sản phẩm này đã được chọn rồi';
 }
+
+// Người dùng dán link: chưa có thì thêm dòng trống (tool tự hỏi tên, ảnh sau) rồi chọn luôn. model rỗng = model mặc định của tool.
+export async function themLink(db, ma, gio) {
+  const moi = doi(await db.prepare("INSERT INTO san_pham (ma,model,ten,du_lieu,luc_len,luc_sua) VALUES (?,'',?,'{}',?,?) ON CONFLICT(ma) DO NOTHING")
+    .bind(ma, 'Sản phẩm từ link …' + ma.slice(-5), gio, gio).run());
+  const loi = await chon(db, ma, true, gio);
+  if (!loi) await db.prepare('UPDATE san_pham SET luc_len=? WHERE ma=?').bind(gio, ma).run();
+  else if (moi) await db.prepare("DELETE FROM san_pham WHERE ma=? AND trang_thai='moi'").bind(ma).run();
+  return loi;
+}
+export const ghiThongTin = async (db, ma, may, s) =>
+  doi(await db.prepare("UPDATE san_pham SET ten=?, du_lieu=?, co_anh=MAX(co_anh,?) WHERE ma=? AND trang_thai='dang_lam' AND may=?")
+    .bind(s.ten, JSON.stringify(s.duLieu), s.anh ? 1 : 0, ma, may).run()) > 0;
 const doi = r => r?.meta?.changes ?? r?.changes ?? 0;
 
 // Việc cho máy này: đang chờ, và cái chính máy này làm dở (tool bị tắt giữa chừng).

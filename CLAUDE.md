@@ -498,6 +498,8 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - `cho_chon.py` nhận món là chạy ngay với ảnh tự chọn, không có mô tả. Muốn đẹp thì trước khi bật nó: gọi `cho_chon.prepare(v)` cho từng món trong `chon_app.waiting()`, xem ảnh, cắt mặt người/giày Nike rồi ghi `job["tu_dong"]`.
   - Giữ lại quần jean `1732769766746392154` (túi in LOUI/VUIT + hoa văn Louis Vuitton, nghi nhái), chờ người dùng quyết.
   - Server không lên được với lỗi `'NoneType' object has no attribute 'splitlines'`: có chương trình đang chạy mà dòng lệnh chứa ký tự không phải UTF-8. Đã sửa ở `local-video-api/src/muse2api/drivers/browser/chromium.py` (`errors="replace"` trong `_run_scan_command`); chỉ có ở máy này vì server không đồng bộ.
+
+- **31/12: gửi link sản phẩm trên app (người dùng yêu cầu).** Màn Chọn sản phẩm có ô dán link TikTok (nhận cả link rút gọn vt.tiktok.com và đoạn chữ chia sẻ). Món vào thẳng hàng chờ; tool chưa mở thì nằm đó, mở `chay_tool.bat` là làm. Tool hỏi Kalodata tên và ảnh (`cho_chon.from_link`, 2 lần gọi, khoảng 0,2 credit/món), model lấy `AUTO.model`, không có thì model đầu tiên. Link rút gọn chỉ đọc nơi chuyển hướng, không đọc nội dung trang TikTok. Món đã có video thì ẩn khỏi màn chọn. Phải bật lại `cho_chon.py` bản mới TRƯỚC khi đưa web lên. Chưa thử với link và Kalodata thật.
 
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.

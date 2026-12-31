@@ -6,7 +6,7 @@ import * as catMay from './cat-may.js';
 import * as them from './them-video.js';
 import { bamKho, dungTaiKho, veBar, veKho } from './man-kho.js';
 import { bamXem, luuSua, veNutLuu, veSua, veXem } from './man-video.js';
-import { bamChon, veChon } from './man-chon.js';
+import { bamChon, guiForm, veChon } from './man-chon.js';
 import { bamCaiDat, guiCaiDat, veBanCat, veCaiDat } from './man-cai-dat.js';
 
 const goc = $('#app');
@@ -41,7 +41,7 @@ async function lamMoi() {
 }
 
 goc.addEventListener('click', e => { if (man === '') bamKho(e, ve); else if (man === 'xem') bamXem(e, id, ve); else if (man === 'chon') bamChon(e, ve); else if (man === 'cai-dat') bamCaiDat(e); });
-goc.addEventListener('submit', e => { e.preventDefault(); if (man === 'sua') luuSua(goc, id); else guiCaiDat(goc); });
+goc.addEventListener('submit', e => { e.preventDefault(); if (man === 'sua') luuSua(goc, id); else if (man === 'chon') guiForm(goc, () => { if (man === 'chon') ve(); }); else guiCaiDat(goc); });
 anh.khiDoi(() => (man === 'xem' ? veNutLuu(id) : man === '' && veBar()));
 catMay.khiDoi(() => { if (man === 'cai-dat') veBanCat(); });
 them.khiDoi(coMoi => { if (man === '') them.veThem(); if (coMoi) lamMoi(); });

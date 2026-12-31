@@ -61,6 +61,28 @@ class ChonApp(unittest.TestCase):
             kq, rep, up = self.go(r)
             self.assertEqual((kq, rep[1], up), ("loi", "loi", False))
 
+    def test_gui_link_thi_tu_hoi_ten_anh_va_model(self):
+        m = mock.Mock(id="m1", is_child=True, data={})
+        kc = mock.Mock(**{"product_detail.return_value": {"product_name": "Áo khoác gió nam", "unit_price": "9", "master_image_url": None}})
+        v = V | {"model": "", "duLieu": {}}
+        with mock.patch.multiple(cc, list_models=lambda d: ([m], []), list_jobs=lambda: [], load_job=lambda n: {"anh_san_pham": ["0.jpg"]},
+                                 save_job=lambda j: None, video_of=lambda j: None), \
+                mock.patch("kalodata.search.client", return_value=kc), \
+                mock.patch("kalodata.search.product_image_urls", return_value=["u1", "u2"]) as img, \
+                mock.patch.object(cc, "create_job", return_value=(Path("j"), 2)) as cj, mock.patch.object(ca, "jpg", return_value="x"), \
+                mock.patch.object(ca, "call") as call:
+            self.assertEqual(cc.prepare(cc.with_model(v)), "j")
+            self.assertEqual(cj.call_args.args[2], ["u1", "u2"])
+            self.assertEqual(cj.call_args.args[1]["product_id"], V["ma"])
+            self.assertEqual(img.call_count, 1)
+            path, body = call.call_args.args
+            self.assertEqual((path, body["sanPham"]["ten"]), ("thong-tin/" + V["ma"], "Áo khoác gió nam"))
+            json.dumps(body)
+            kc.product_detail.return_value = {}
+            self.assertRaises(UserError, cc.prepare, cc.with_model(v))
+            kc.product_detail.return_value = {"product_name": "Quần bơi"}      # vẫn qua bộ lọc của model
+            self.assertRaises(UserError, cc.prepare, cc.with_model(v))
+
     def test_lam_lai_thi_bo_anh_treo_cu(self):
         m = mock.Mock(id="m1", is_child=False, data={})
         for doing, keep in ((False, False), (True, True)):   # đang làm dở (hết lượt) thì giữ ảnh treo

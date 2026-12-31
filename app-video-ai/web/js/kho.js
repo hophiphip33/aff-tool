@@ -58,4 +58,11 @@ export async function chonSP(ma, chon) {
   const s = await goi('san-pham/' + ma, 'PATCH', { chon });
   Object.assign(kho.duLieu.sanPham.find(x => x.ma === ma) || {}, s);
 }
+// Trả { daCoVideo } khi món này đã có video và chưa đồng ý làm lại.
+export async function guiLink(link, lamLai) {
+  luot++;
+  const s = await goi('san-pham-link', 'POST', { link, lamLai });
+  if (!s.daCoVideo) kho.duLieu.sanPham = [s, ...(kho.duLieu.sanPham || []).filter(x => x.ma !== s.ma)];
+  return s;
+}
 export async function luuCaiDat(o) { luot++; kho.duLieu.caiDat = await goi('cai-dat', 'PUT', o); }
