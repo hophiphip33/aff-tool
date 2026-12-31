@@ -506,6 +506,9 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - Server KHÔNG lên GitHub, chỉ có ở máy này (kể cả `lay_cookie.*`). Trong đó `.env`, `data/`, `textapi.txt` có key và phiên đăng nhập: không bao giờ đưa lên.
   - Máy kia lấy web: đứng ở thư mục cha của tool, chạy `git clone -b app-video-ai https://github.com/hophiphip33/aff-tool.git app-video-ai`.
 
+- **31/12: dashboard server có nút "Xoá tất cả tài khoản"** (người dùng yêu cầu; `DELETE /admin/accounts`, có hộp hỏi lại 1 lần). Claude không tự bấm. Chỉ có ở máy này vì server không đồng bộ.
+- **31/12: 10 món họa tiết boy phố `20261231_*`** đã đăng lên app, đã cắt ảnh và ghi mô tả, CHƯA làm video. Món gửi bằng link `1738780006899877784` (áo phao tay len) đang ở hàng chờ: tool từng tự chọn ảnh chỉ có một góc áo, đã sửa bằng tay. `cho_chon.py` đang tắt.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**
