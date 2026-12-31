@@ -30,9 +30,9 @@ def make_picture(job: dict) -> Path:
     scene = auto.pick_scene(auto.contrast_scenes(
         auto.scenes_for(mdir, fr.hanger_frames(mdir), name, job.get("boi_canh") or ""), s["mau"]), auto.used_scenes(mdir))
     auto.mark_scene(mdir, scene)
-    out = fr.dress(jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), jdir / "san_pham" / s["anh"],
-                   auto.with_size(s["san_pham"], name), s["mau"], get_provider(s["provider"]), template="treo",
-                   extra=[jdir / "san_pham" / n for n in s.get("anh_them") or []])
+    out = fr.hang(jdir, mdir, scene, kind, jdir / "san_pham" / s["anh"],
+                  auto.with_size(s["san_pham"], name), s["mau"], get_provider(s["provider"]),
+                  extra=[jdir / "san_pham" / n for n in s.get("anh_them") or []])
     job = load_job(jdir.name)
     job["anh_treo_san"], job["anh_treo_canh"] = out.name, scene.stem
     save_job(job)

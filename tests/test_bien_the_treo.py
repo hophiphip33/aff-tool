@@ -77,6 +77,14 @@ class TestBienTheTreo(unittest.TestCase):
             low = Image.open(fr.close_scene(src, Path(d) / "k", "giay"))
             self.assertGreater(sum(low.getpixel((45, 3))), 600)    # món nhỏ: giữ phần dưới
 
+    def test_quan_ao_cam_moc_mon_nho_dat_ke(self):
+        with mock.patch.object(fr, "dress", side_effect=lambda *a, **k: (a[2], k["template"])), \
+                mock.patch.object(fr, "close_scene", return_value="gan"):
+            for kind in ("ao", "ao_khoac", "quan", "bo", ""):
+                self.assertEqual(fr.hang(Path("j"), "m", "canh", kind), ("canh", "treo_tay"))
+            for kind in fr.SMALL_KINDS:
+                self.assertEqual(fr.hang(Path("j"), "m", "canh", kind), ("gan", "treo"))
+
     def test_hand_variant_ratio_and_fill(self):
         with tempfile.TemporaryDirectory() as d:
             m = Path(d)

@@ -559,19 +559,24 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
         raise UserError(f"Chưa có ảnh bối cảnh treo nào trong `{fr.hanger_dir(mdir)}`. Tạo bằng `fr.make_hanger_base` trước.")
     if not hasattr(prov, "frames"):
         raise UserError(f"{prov.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse.")
+    kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
+    held = fr.held(kind)
     ready = job_path(job) / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
+    if ready.name.startswith("treo_tay_") != held:                      # ảnh làm sẵn theo góc cũ thì bỏ
+        ready = ready.with_name("-")
     done_in = [s for s in scenes if ready.is_file() and s.stem == job.get("anh_treo_canh")]
     scene = done_in[0] if done_in else pick_scene(contrast_scenes(
         scenes_for(mdir, scenes, (job.get("san_pham") or {}).get("product_name") or "", job.get("boi_canh") or ""),
         settings.get("mau") or ""), used_scenes(mdir))
     if not ready.is_file():
         mark_scene(mdir, scene)
-    hand = pick_hand_variant(mdir)
+    hand = None if held else pick_hand_variant(mdir)
+    move = "9_xoay_moc_tay" if held else hand.stem if hand else "7_tay_cham (cũ)"
     for s in ("try_on", "loc_anh"):
         if job["buoc"].get(s) != "xong":
             job["buoc"][s] = "bo_qua"
     set_step(job, "tao_clip", "dang_lam", provider=prov.key, anh_goc=str(scene),
-             dong_tac=hand.stem if hand else "7_tay_cham (cũ)")
+             dong_tac=move)
     jdir = job_path(job)
     sp, mau = settings.get("san_pham") or "", settings.get("mau") or ""
     sp = with_size(sp, (job.get("san_pham") or {}).get("product_name") or sp)
@@ -580,17 +585,14 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
     try:
         yield (f"1/4 Bối cảnh `{scene.name}`. Muse treo sản phẩm lên móc (thường 2-10 phút; "
                "không bấm vào cửa sổ Chrome của tool)"), None
-        kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
-        hung = ready if ready.is_file() else fr.dress(
-            jdir, mdir, fr.close_scene(scene, jdir / "khung", kind), product, sp, mau, prov, template="treo", extra=extra)
+        hung = ready if ready.is_file() else fr.hang(jdir, mdir, scene, kind, product, sp, mau, prov, extra=extra)
         set_step(load_job(job_id), "tao_clip", "dang_lam", anh_thay_do=str(hung))
         yield f"   ✅ Đã treo sản phẩm: `{hung.name}`", None
-        ref = mdir / "motion_refs" / HANGER_VIDEO
+        ref = None if held else mdir / "motion_refs" / HANGER_VIDEO   # video mẫu là kiểu tay chạm áo treo
         if extra:
             yield f"   📷 Gửi kèm {len(extra) + 1} ảnh sản phẩm: {product.name}, " + ", ".join(p.name for p in extra), None
-        yield (f"2/4 Muse làm video bàn tay khoe sản phẩm ~10s (động tác "
-               f"`{hand.stem if hand else 'cũ'}`, video mẫu `{HANGER_VIDEO}`)... (thường 3-30 phút)"), None
-        clip = fr.animate(jdir, mdir, hung, ref, sp, mau, prov, template="tay_cham",
+        yield f"2/4 Muse làm video khoe sản phẩm ~10s (động tác `{move}`)... (thường 3-30 phút)", None
+        clip = fr.animate(jdir, mdir, hung, ref, sp, mau, prov, template="treo_tay_quay" if held else "tay_cham",
                           dong_tac=fr.read_variant(hand) if hand else "", extra=[product, *extra] if extra else ())
     except Exception:
         set_step(load_job(job_id), "tao_clip", "chua_lam")

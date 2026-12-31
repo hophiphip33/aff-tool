@@ -23,7 +23,9 @@ IMG_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 TEMPLATES = {"anh_goc": "1_anh_goc.txt", "thay_do": "2_thay_do.txt", "cu_dong": "3_cu_dong.txt",
              "di_chuyen": "4_di_chuyen.txt",   # 3 = đứng tại chỗ, 4 = có di chuyển (máy đi theo)
              # 17/12 kiểu TREO SẢN PHẨM (không có người mẫu): 5 = ảnh bối cảnh trống, 6 = treo sản phẩm, 7 = tay chạm khoe
-             "khung_treo": "5_khung_treo.txt", "treo": "6_treo_san_pham.txt", "tay_cham": "7_tay_cham.txt"}
+             "khung_treo": "5_khung_treo.txt", "treo": "6_treo_san_pham.txt", "tay_cham": "7_tay_cham.txt",
+             # 31/12: quần áo dùng góc nhìn người CẦM MÓC giơ sản phẩm (8 = ảnh, 9 = video); giày, mũ, túi vẫn 6 + 7
+             "treo_tay": "8_cam_moc.txt", "treo_tay_quay": "9_xoay_moc_tay.txt"}
 MOOD_REF = "MAU_KHONG_KHI.jpg"    # khung_treo/_tham_khao/: ảnh tham khảo không khí cho bước 5
 BACK_HINTS = ("sau_lung", "phia_sau", "sau lưng")
 
@@ -52,6 +54,18 @@ def hanger_frames(model_dir: Path | str) -> list[Path]:
 # TRƯỚC khi treo sản phẩm (chỉ dặn trong prompt thì áo vẫn chỉ chiếm nửa khung). Số = phần khung giữ lại.
 CLOSE_UP = {"ao": 0.68, "quan": 0.84, "nho": 0.74}
 SMALL_KINDS = ("giay", "mu", "tui", "kinh", "phu_kien")
+
+
+def held(kind: str) -> bool:
+    """Quần áo: tay cầm móc giơ lên. Món nhỏ: đặt trên kệ."""
+    return kind not in SMALL_KINDS
+
+
+def hang(job_dir: Path, model_dir: Path | str, scene: Path, kind: str, *args, **kw) -> Path:
+    """Ảnh khung đầu của video sản phẩm. Cầm móc thì bối cảnh là nền phía sau nên không cắt lại gần."""
+    if held(kind):
+        return dress(job_dir, model_dir, scene, *args, template="treo_tay", **kw)
+    return dress(job_dir, model_dir, close_scene(scene, job_dir / "khung", kind), *args, template="treo", **kw)
 
 
 def close_scene(scene: Path, work: Path, kind: str) -> Path:

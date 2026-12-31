@@ -130,12 +130,14 @@ class TestHangLoat(unittest.TestCase):
         shutil.copy2(fr.base_frames(d)[0], d / "khung_treo" / "tu_go_01.jpg")
         tpl = d / "templates" / "khung_goc"
         (tpl / "6_treo_san_pham.txt").write_text("Treo {san_pham} lên móc.", encoding="utf-8")
+        (tpl / "8_cam_moc.txt").write_text("Tay cầm móc {san_pham}.", encoding="utf-8")
+        (tpl / "9_xoay_moc_tay.txt").write_text("Xoay móc {san_pham}.", encoding="utf-8")
         (tpl / "7_tay_cham.txt").write_text("Bàn tay chạm khoe {san_pham}.", encoding="utf-8")
         muse = FakeMuse(self.t / "m7")
         _, rep = self._run(muse, 1, kind=auto.TREO)
         self.assertEqual(rep.items[0].ket_qua, "✅ xong", rep.items[0].ghi_chu)
-        self.assertIn("lên móc", muse.calls[0][2])
-        self.assertIn("Bàn tay chạm khoe", muse.calls[1][2])
+        self.assertIn("cầm móc", muse.calls[0][2])
+        self.assertIn("Xoay móc", muse.calls[1][2])
         self.assertEqual(cj.load_job(rep.items[0].job_id)["dau_ra"]["tao_clip"]["cach"], auto.TREO)
         self.assertEqual(self.saved["AUTO"]["kieu_video"], auto.TREO)
 

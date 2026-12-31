@@ -508,6 +508,9 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 
 - **31/12: dashboard server có nút "Xoá tất cả tài khoản"** (người dùng yêu cầu; `DELETE /admin/accounts`, có hộp hỏi lại 1 lần). Claude không tự bấm. Chỉ có ở máy này vì server không đồng bộ.
 - **31/12: 10 món họa tiết boy phố `20261231_*`** đã đăng lên app, đã cắt ảnh và ghi mô tả, CHƯA làm video. Món gửi bằng link `1738780006899877784` (áo phao tay len) đang ở hàng chờ: tool từng tự chọn ảnh chỉ có một góc áo, đã sửa bằng tay. `cho_chon.py` đang tắt.
+- **31/12: MỌI video quần áo dùng góc CẦM MÓC** (người dùng gửi ảnh mẫu): góc nhìn của người cầm, một tay từ mép trái giơ móc gỗ đen, sản phẩm xoay chéo 3/4, to, nền tối phía sau. Mẫu prompt `8_cam_moc.txt` (ảnh), `9_xoay_moc_tay.txt` (video, chỉ xoay cổ tay, tay không chạm vải). Giày, mũ, túi, kính, phụ kiện vẫn đặt trên kệ (mẫu 6 + 7). Code: `frames.hang/held`, `auto._run_hanger`; ảnh góc mới tên `treo_tay_*`, ảnh làm sẵn theo góc cũ thì tool tự bỏ. Người dùng muốn **xem 1 video mẫu trước rồi mới quyết định** làm tiếp 4 món link.
+- **31/12: nâng kho web lên 4,5 GB miễn phí** (Durable Objects, `../app-video-ai/may-chu/kho-video.js`; mỗi video một ngăn, xoá là trả chỗ ngay). Code xong, đã thử trên máy; CHƯA đưa lên web, chờ người dùng đồng ý.
+- Màn Chọn sản phẩm có nút Xoá (đã lên web 31/12). Món đang chờ: dép PALEMO `1736988539468285680`, áo gió đỏ mận `1738737382158927418`, ALEX TROY `1738770778173900495`, hoodie Unleash Your Lion `1733315334905038007` (đã có ảnh + mô tả). Để lại vì nghi nhái Dolce & Gabbana: `1739118791310804436`, `1738653799618676180`.
 
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
