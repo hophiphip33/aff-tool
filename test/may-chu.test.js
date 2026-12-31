@@ -5,6 +5,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import mayChu from '../may-chu/index.js';
 import { docKhoang } from '../may-chu/doan-video.js';
 import { dongSo } from '../may-chu/so.js';
+import { KhoVideo } from '../may-chu/kho-video.js';
 import { CO_DOAN, TRAN_KHO } from '../may-chu/cau-hinh.js';
 
 const bam = b => createHash('sha256').update(b).digest('hex');
@@ -34,9 +35,27 @@ function khoGia() {
     },
   };
 }
+// Ngăn giả: chạy đúng lớp KhoVideo thật, mỗi video một SQLite riêng.
+function nganGia() {
+  const m = new Map();
+  const mo = id => {
+    if (!m.has(id)) {
+      const x = { db: new DatabaseSync(':memory:'), hen: null };
+      x.o = new KhoVideo({ storage: {
+        sql: { exec: (s, ...a) => { const r = x.db.prepare(s).all(...a.map(y => y instanceof ArrayBuffer ? new Uint8Array(y) : y)); return { toArray: () => r }; } },
+        setAlarm: async t => { x.hen = t; }, deleteAlarm: async () => { x.hen = null; },
+        deleteAll: async () => { x.db = new DatabaseSync(':memory:'); },
+      } });
+      x.so = () => { try { return x.db.prepare('SELECT COUNT(*) n FROM manh').get().n; } catch { return 0; } };
+      m.set(id, x);
+    }
+    return m.get(id);
+  };
+  return { mo, idFromName: n => n, get: n => ({ fetch: (u, i) => mo(n).o.fetch(new Request(u, i)) }) };
+}
 beforeEach(() => {
   dongSo();
-  env = { SO: soGia(), KHO: khoGia(), ASSETS: { fetch: async () => new Response('trang') }, BAM_KHOA_THU: bam(KHOA) };
+  env = { SO: soGia(), KHO: khoGia(), VIDEO: nganGia(), ASSETS: { fetch: async () => new Response('trang') }, BAM_KHOA_THU: bam(KHOA) };
 });
 
 const goi = (p, init = {}) => mayChu.fetch(new Request('https://x.test' + p, init), env, { waitUntil() {} });
@@ -68,6 +87,16 @@ test('gửi video nhiều đoạn, lấy lại đúng từng byte', async () => 
     assert.ok(Buffer.from(await r.arrayBuffer()).equals(data.subarray(a, b + 1)));
   }
   assert.equal((await goi('/video/' + id, { headers: { range: `bytes=${data.length}-` } })).status, 416);
+});
+
+test('video cũ còn trong KV vẫn xem được', async () => {
+  const d = randomBytes(CO_DOAN + 99), { id } = await guiHet(d), cu = 'a'.repeat(16);
+  sql.prepare('UPDATE video SET id=? WHERE id=?').run(cu, id);
+  await env.KHO.put(`v/${cu}/0`, d.subarray(0, CO_DOAN)); await env.KHO.put(`v/${cu}/1`, d.subarray(CO_DOAN));
+  assert.ok(Buffer.from(await (await goi('/video/' + cu)).arrayBuffer()).equals(d));
+  const r = await goi('/video/' + cu, { headers: { range: `bytes=${CO_DOAN - 5}-${CO_DOAN + 5}` } });
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(d.subarray(CO_DOAN - 5, CO_DOAN + 6)));
+  assert.equal((await app('/api/video/' + cu, 'DELETE')).status, 200);
 });
 
 test('khoảng đặc biệt', () => {
@@ -122,13 +151,16 @@ test('đánh dấu đã tải, đã đăng và bỏ dấu', async () => {
   assert.ok(v.lucTai && !v.lucDang);
 });
 
-test('xoá: mất khỏi app, bản sao còn ngầm, gửi lại không lên', async () => {
+test('xoá: mất khỏi app, trả chỗ ngay, gửi lại không lên', async () => {
   const d = randomBytes(50), { id } = await guiHet(d);
+  assert.equal(env.VIDEO.mo(id).so(), 1);
   assert.equal((await app('/api/video/' + id, 'DELETE')).status, 200);
   assert.equal((await kho()).videos.length, 0);
+  assert.equal((await kho()).kho.dung, 0);
   assert.equal((await goi('/video/' + id)).status, 404);
   assert.equal((await app('/api/video/' + id, 'DELETE')).status, 404);
-  assert.equal(env.KHO.m.size, 1);
+  assert.equal(env.VIDEO.mo(id).so(), 0);
+  assert.equal(env.VIDEO.mo(id).hen, null);
   assert.equal((await guiHet(d)).daCo, true);
   assert.equal((await kho()).videos.length, 0);
 });
@@ -137,7 +169,10 @@ test('hết hạn 2 ngày: biến mất, kho tự xoá', async () => {
   const { id } = await guiHet(randomBytes(50));
   const v = (await kho()).videos[0];
   assert.ok(Math.abs(v.hetHan - v.lucLen - 2 * 86400e3) < 5000);
-  assert.ok(Math.abs(env.KHO.m.get(`v/${id}/0`).o.expirationTtl - 2 * 86400) < 5);
+  const n = env.VIDEO.mo(id);
+  assert.equal(n.hen, v.hetHan);
+  await n.o.alarm();
+  assert.equal(n.so(), 0);
   sql.prepare('UPDATE video SET het_han=?').run(Date.now() - 1);
   assert.equal((await kho()).videos.length, 0);
   assert.equal((await goi('/video/' + id)).status, 404);

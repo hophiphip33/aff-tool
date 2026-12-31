@@ -10,7 +10,7 @@ export function veCaiDat(goc) {
   const c = d.caiDat, gio = gioChuan(), cuoi = Math.max(0, ...d.videos.map(v => v.lucLen));
   const may = !d.nhip ? 'Chưa thấy máy Windows chạy lần nào'
     : gio - d.nhip.luc < 15 * 60e3 ? 'Đang chạy' : `Không thấy từ ${lucNao(d.nhip.luc, gio)}. Kiểm tra máy đã bật chưa`;
-  const mb = n => Math.round(n / 1048576);
+  const gb = n => (n / 1073741824).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
   goc.innerHTML = `<form><header class="top"><a class="chu" href="#/">‹ Kho video</a><h1 class="nho">Cài đặt</h1><button class="chu" type="submit">Lưu</button></header>
     <main class="mau">
     <div class="f"><label for="mau">Mẫu caption</label><textarea id="mau" maxlength="1000">${esc(c.mau)}</textarea><p>Chỗ {tên sản phẩm} sẽ tự thay bằng tên từng video. Chỉ áp cho video mới.</p></div>
@@ -18,7 +18,7 @@ export function veCaiDat(goc) {
     <div class="f"><label for="be">Hashtag cho đồ trẻ em (thay hashtag trên)</label><input id="be" maxlength="500" value="${esc(c.hashtagBe)}" autocapitalize="off" autocorrect="off"></div>
     <div class="f"><label for="ngay">Tự xóa sau</label><select id="ngay">${[1, 2, 3].map(n => `<option value="${n}" ${n === c.soNgay ? 'selected' : ''}>${n} ngày</option>`).join('')}</select></div>
     <div class="f"><span class="nhan">Máy Windows</span><p class="gia">${may}</p>${cuoi ? `<p>Video lên gần nhất: ${lucNao(cuoi, gio)}</p>` : ''}</div>
-    <div class="f"><span class="nhan">Kho video</span><p class="gia">Đang dùng ${mb(d.kho.dung)} trong ${mb(d.kho.tran)} MB</p></div>
+    <div class="f"><span class="nhan">Kho video</span><p class="gia">Đang dùng ${gb(d.kho.dung)} trong ${gb(d.kho.tran)} GB</p></div>
     <div class="f" id="ban-cat"></div>
     <p class="sai" role="alert" hidden></p></main></form>`;
   veBanCat();

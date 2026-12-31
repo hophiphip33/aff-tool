@@ -20,6 +20,7 @@ beforeEach(() => {
   env = {
     SO: { prepare: s => cau(s), batch: async ds => { for (const c of ds) await c.run(); } },
     KHO: { put: async (k, b) => { m.set(k, new Uint8Array(b)); }, get: async k => m.get(k)?.slice().buffer ?? null },
+    VIDEO: { idFromName: n => n, get: () => ({ fetch: async () => new Response('ok') }) },
     BAM_KHOA_TOOL_THU: createHash('sha256').update(KHOA).digest('hex'),
   };
 });
@@ -108,7 +109,8 @@ test('đối chiếu ảnh sản phẩm với video', async () => {
   await dang(1);
   const file = ma(1) + '_1412_ao_10s.mp4', app = { origin: 'https://x.test' };
   const { id } = await (await goi('/api/them/bat-dau', 'POST', { bam: 'a'.repeat(64), tenFile: file, dungLuong: 3 }, app)).json();
-  await mayChu.fetch(new Request(`https://x.test/api/them/doan/${id}/0`, { method: 'PUT', body: new Uint8Array(3), headers: app }), env, {});
+  const gui = await mayChu.fetch(new Request(`https://x.test/api/them/doan/${id}/0`, { method: 'PUT', body: new Uint8Array(3), headers: app }), env, {});
+  assert.equal(gui.status, 200);
   await goi('/api/them/xong/' + id, 'POST', {}, app);
   const v = async () => (await kho()).videos[0];
   assert.equal((await v()).soAnhSP, 0);

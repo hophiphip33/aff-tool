@@ -1,12 +1,14 @@
-// Máy chủ App Video AI. Cần: KHO (KV, chứa video), SO (D1, chứa dữ liệu), ASSETS (trang web).
+// Máy chủ App Video AI. Cần: VIDEO (Durable Objects, chứa video), KHO (KV, chứa ảnh), SO (D1, chứa dữ liệu), ASSETS (trang web).
 import { BAM_KHOA, BAM_KHOA_TOOL, CO_DOAN, GIU_SP, TRAN_FILE, TRAN_KHO, TRAN_NGAY } from './cau-hinh.js';
-import { traVideo, khoaDoan, khoaAnh, soDoan, coDoan } from './doan-video.js';
+import { traVideo, khoaAnh, soDoan, coDoan } from './doan-video.js';
+import { catDoan, oNgan, xoaNgan } from './kho-video.js';
 import * as so from './so.js';
 import * as sp from './san-pham.js';
 import { docLink } from './doc-link.js';
 import * as dc from './doi-chieu.js';
 import { docTenFile, linkSP, taoCaption, taoHashtag } from '../chung/ten-file.js';
 
+export { KhoVideo } from './kho-video.js';
 const NGAY = 86400e3;
 class Loi extends Error { constructor(ma, chu) { super(chu); this.ma = ma; } }
 
@@ -37,7 +39,7 @@ async function dinhTuyen(req, env, ctx) {
     if (p[0] === 'anh-dc') return traAnhDC(env, p[1], Number(p[2]), gio);
     const v = p.length === 2 && await so.timVideo(db, p[1], gio);
     if (!v) throw new Loi(404, 'Video này không còn trong kho');
-    const r = p[0] === 'video' ? await traVideo(req, env.KHO, v, ctx) : await traAnh(env.KHO, v);
+    const r = p[0] === 'video' ? await traVideo(req, env, v, ctx) : await traAnh(env.KHO, v);
     if (!r) throw new Loi(503, 'Kho chưa kịp có video này, thử lại sau một phút');
     return r;
   }
@@ -56,6 +58,7 @@ async function dinhTuyen(req, env, ctx) {
     case 'DELETE video/*':
       await phaiCo(db, p[2], gio);
       await so.suaVideo(db, p[2], { luc_xoa: gio });
+      if (oNgan(p[2])) await xoaNgan(env, p[2]).catch(e => console.error(e)); // lỡ hụt thì hết hạn cũng tự xoá
       return json({ xong: true });
     case 'PATCH san-pham/*': {
       if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
@@ -246,7 +249,8 @@ async function nhanVideo(req, env, p, gio, tuApp) {
     if (!Number.isInteger(i) || i < 0 || i >= soDoan(v.dung_luong)) throw new Loi(400, 'Sai số đoạn');
     const b = await req.arrayBuffer();
     if (b.byteLength !== coDoan(v.dung_luong, i)) throw new Loi(400, 'Đoạn bị thiếu');
-    await catKho(env.KHO, khoaDoan(v.id, i), b, { ...ttl, metadata: { co: b.byteLength } });
+    try { await catDoan(env, v.id, i * CO_DOAN, b, v.het_han); }
+    catch (e) { console.error(e); throw new Loi(503, 'Kho Cloudflare chưa nhận, sẽ thử lại'); }
     return json({ xong: true });
   }
   if (viec === 'PUT anh') {
@@ -277,10 +281,10 @@ async function batDau(o, db, gio, tuApp) {
   if (tuApp && cu && (cu.luc_xoa || cu.het_han <= gio)) { await so.boDongDaMat(db, cu.id, gio); cu = null; }
   if (cu?.xong) return json({ daCo: true });
   const dangGiu = await so.dungLuongKho(db, gio) - (cu && cu.het_han > gio ? cu.dung_luong : 0);
-  if (dangGiu + co > TRAN_KHO) throw new Loi(507, 'Kho đã đầy, chờ video cũ hết hạn');
+  if (dangGiu + co > TRAN_KHO) throw new Loi(507, 'Kho đã đầy, xoá bớt video cũ rồi thêm lại');
 
   const cd = await so.docCaiDat(db), t = docTenFile(file);
-  const id = cu?.id || crypto.randomUUID().replaceAll('-', '').slice(0, 16);
+  const id = cu?.id || 'o' + crypto.randomUUID().replaceAll('-', '').slice(0, 15);
   await so.themVideo(db, {
     id, bam: o.bam, ten_file: file, ma_sp: t.maSP, ten: t.ten, caption: taoCaption(cd.mau, t.ten),
     hashtag: taoHashtag(t.ma, cd), dung_luong: co, luc_len: gio, het_han: gio + cd.soNgay * NGAY,

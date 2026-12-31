@@ -27,9 +27,9 @@ export const timVideo = (db, id, gio) =>
 export const timDangGui = (db, id) => db.prepare('SELECT * FROM video WHERE id=? AND xong=0').bind(id).first();
 export const timTheoBam = (db, bam) => db.prepare('SELECT * FROM video WHERE bam=?').bind(bam).first();
 
-// Tính cả bản đã ẩn, vì bản sao còn nằm trong kho tới lúc hết hạn.
+// Xoá video là trả chỗ ngay nên không tính bản đã xoá.
 export const dungLuongKho = async (db, gio) =>
-  (await db.prepare('SELECT COALESCE(SUM(dung_luong),0) AS tong FROM video WHERE het_han>?').bind(gio).first()).tong;
+  (await db.prepare('SELECT COALESCE(SUM(dung_luong),0) AS tong FROM video WHERE het_han>? AND luc_xoa IS NULL').bind(gio).first()).tong;
 
 export const demTuLuc = async (db, luc) =>
   (await db.prepare('SELECT COUNT(*) AS so FROM video WHERE luc_len>?').bind(luc).first()).so;

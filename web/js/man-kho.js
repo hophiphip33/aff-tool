@@ -47,7 +47,7 @@ function nhac(d) {
   const n = [];
   if (kho.matMang) n.push('Mất mạng. Đang hiện danh sách lần trước.');
   if (kho.loi) n.push(kho.loi);
-  if (d.kho.dung > d.kho.tran * 0.9) n.push('Kho sắp đầy, video mới có thể phải chờ video cũ hết hạn.');
+  if (d.kho.dung > d.kho.tran * 0.9) n.push('Kho sắp đầy, xoá bớt video đã đăng để có chỗ cho video mới.');
   if (d.nhip?.loi?.length) n.push(`Máy Windows chưa gửi được: ${d.nhip.loi.join('; ')}`);
   return n.map(x => `<div class="nhac">${esc(x)}</div>`).join('');
 }

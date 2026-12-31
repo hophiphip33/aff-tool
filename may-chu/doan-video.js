@@ -1,5 +1,6 @@
-// Video nằm trong KV thành từng đoạn bằng nhau, nên tua tới đâu chỉ phải lấy đoạn đó.
+// Trả video, tua tới đâu chỉ lấy khoảng đó. Phần đọc KV chỉ còn cho video đưa lên trước 31/12/2026, vài ngày sau bỏ được.
 import { CO_DOAN } from './cau-hinh.js';
+import { layKhoang, oNgan } from './kho-video.js';
 
 export const khoaDoan = (id, i) => `v/${id}/${i}`;
 export const khoaAnh = id => `a/${id}`;
@@ -22,7 +23,7 @@ export function docKhoang(s, co) {
   return tu >= co || den < tu ? 'sai' : { tu, dai: den - tu + 1 };
 }
 
-export async function traVideo(req, kv, v, ctx) {
+export async function traVideo(req, env, v, ctx) {
   const co = v.dung_luong;
   const h = new Headers({
     'content-type': /\.mov$/i.test(v.ten_file) ? 'video/quicktime' : 'video/mp4',
@@ -41,7 +42,16 @@ export async function traVideo(req, kv, v, ctx) {
   const status = k ? 206 : 200;
   if (req.method === 'HEAD') return new Response(null, { status, headers: h });
 
-  const dau = Math.floor(tu / CO_DOAN), cuoi = Math.floor((tu + dai - 1) / CO_DOAN);
+  if (oNgan(v.id)) {
+    const ra = await layKhoang(env, v.id, tu, dai);
+    if (!ra) return null;
+    if (!globalThis.FixedLengthStream) return new Response(ra, { status, headers: h });
+    const { readable, writable } = new FixedLengthStream(dai);
+    ctx?.waitUntil?.(ra.pipeTo(writable).catch(() => {})); // người xem tắt giữa chừng
+    return new Response(readable, { status, headers: h });
+  }
+
+  const kv = env.KHO, dau = Math.floor(tu / CO_DOAN), cuoi = Math.floor((tu + dai - 1) / CO_DOAN);
   const lay = i => {
     const a = i === dau ? tu - i * CO_DOAN : 0;
     const b = i === cuoi ? tu + dai - i * CO_DOAN : coDoan(co, i);

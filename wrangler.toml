@@ -14,6 +14,14 @@ binding = "SO"
 database_name = "app-video-ai-so"
 database_id = "ad23706f-9b6e-4276-b25e-f1789e294e7f"
 
+[[durable_objects.bindings]]
+name = "VIDEO"
+class_name = "KhoVideo"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KhoVideo"]
+
 # Moi yeu cau di qua may-chu truoc, giong cach chay tren Pages
 [assets]
 directory = "dist"
