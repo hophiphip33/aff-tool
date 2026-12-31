@@ -54,7 +54,7 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Có làm lại hoodie quay gần hơn không (khoảng 2 lượt Muse)?
 - Có đặt mức hoa hồng tối thiểu 10.000đ/đơn khi chọn sản phẩm không?
 
-**31/12:** web và server chuyển ra nằm CẠNH thư mục tool. Máy cũ muốn có web thì làm theo dòng "Máy kia lấy web" cuối `CLAUDE.md`. App có ô dán link sản phẩm (code xong, CHƯA đưa lên web).
+**31/12:** web và server chuyển ra nằm CẠNH thư mục tool. Máy cũ muốn có web thì làm theo dòng "Máy kia lấy web" cuối `CLAUDE.md`. App có ô dán link sản phẩm (đã đưa lên web 31/12).
 
 ## 6. Code đổi gần đây (25–28/12)
 - 28/12: thêm dịch vụ `local_video_api` (server muse2api ở `..\local-video-api\`, cạnh thư mục tool từ 31/12). Chi tiết trong `CLAUDE.md`. Đã làm 1 video thật (áo GOZIN). Từ 28/12 mặc định của tab Chạy tự động là kiểu treo + `local_video_api`; **máy không có server thì chọn Muse trong "Tùy chỉnh thêm"** (config.json dùng chung hai máy).
