@@ -512,6 +512,16 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - **31/12: nâng kho web lên 4,5 GB miễn phí** (Durable Objects, `../app-video-ai/may-chu/kho-video.js`; mỗi video một ngăn, xoá là trả chỗ ngay). ĐÃ đưa lên web 31/12.
 - Màn Chọn sản phẩm có nút Xoá (đã lên web 31/12). Món đang chờ: dép PALEMO `1736988539468285680`, áo gió đỏ mận `1738737382158927418`, ALEX TROY `1738770778173900495`, hoodie Unleash Your Lion `1733315334905038007` (đã có ảnh + mô tả). Để lại vì nghi nhái Dolce & Gabbana: `1739118791310804436`, `1738653799618676180`.
 
+- **31/12 (chiều), các quyết định thay cho dòng ở trên:**
+  - Người dùng đã duyệt mẫu cầm móc rồi chốt: **quần áo làm SO LE 2 kiểu** (cầm móc / treo tay chạm). `auto.pick_held`, nhớ ở `job["cam_moc"]` và `khung_treo/kieu_gan_nhat.txt` (Drive). Giày, mũ, túi vẫn đặt trên kệ.
+  - **Tiêu chí tìm sản phẩm từ nay:** quần áo có họa tiết boy phố + phụ kiện (giày, dép, mũ), giá dưới 600k. Dùng `tim_boy_pho.py [số món]`, xem ảnh `output/boy_pho_N.jpg` để bỏ hàng nhái/đồ trẻ em/đồ trơn, rồi `tim_boy_pho.py --dang <số thứ tự bỏ>`. Mỗi lần tìm đủ từ khóa khoảng 1,3 credit (còn 10,56).
+  - Người dùng tự chọn món trên app, KHÔNG tự làm video món vừa tìm. Đã đăng 100 món.
+  - Giới hạn trên web: 200 món chờ, 200 món chọn/ngày, 200 video/ngày; kho 4,4 GB.
+  - `chay_loat.py` tự chờ khi mạng yếu (`wait_net`) và tự lấy lại video Muse đã làm xong mà server bỏ sót (`recover`, chưa gặp ca thật).
+  - Lỗi bị chọn trùng: video làm bằng `chay_loat`/`--dang` không báo "xong" cho hàng chờ. Đã sửa: `cho_chon` bỏ qua món đã có video trên app (trừ khi người dùng bấm Sai hoặc xoá video); web tự ẩn món khi nhận ảnh đối chiếu (phần web CHƯA đưa lên).
+  - Tool từng tự chọn tờ hướng dẫn giặt làm ảnh sản phẩm: đã thêm `auto.is_chart`. Vẫn nên xem ảnh và ghi mô tả trước khi chạy.
+  - Không chạy song song `test_hang_loat` với `test_tu_dong` (chung `cache/catghep`).
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**

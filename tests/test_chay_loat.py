@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import chay_loat as cl
@@ -48,6 +50,38 @@ class ChayLoat(unittest.TestCase):
     def test_tai_hut_thi_bo_qua_hai_lan_lien_thi_dung(self):
         done, left = self.go(list("abcde"), {"a": [(2, "hut")], "b": [(2, "ok")], "c": [(2, "hut")], "d": [(2, "hut")], "e": []})
         self.assertEqual((done, left), (["b"], list("acde")))
+
+    def test_cho_mang_khong_tinh_vao_30_phut(self):
+        self.t, boots = 0.0, []
+
+        def net():
+            self.t += 40 * 60
+        with mock.patch.object(cl, "say"):
+            done, left = cl.run(["a"], lambda c, d: "ok", lambda: boots.append(1) or True, 0.0, lambda: self.t, net=net)
+        self.assertEqual((done, left, boots), (["a"], [], []))
+
+    def test_mang_yeu_thi_cho_toi_khi_on_hai_lan(self):
+        plan, naps = [False, False, True, False, True, True], []
+        with mock.patch.object(cl, "say"):
+            cl.wait_net(lambda: plan.pop(0), naps.append)
+        self.assertEqual((plan, len(naps)), ([], 5))
+
+    def test_lay_lai_video_tu_chat(self):
+        for text, got, want in (("LOI 1 Muse chỉ trả lời bằng chữ", True, "ok"), ("LOI 1 Muse chỉ trả lời bằng chữ", False, "loi"),
+                                ("LOI 1 không tải về được", False, "hut"), ("LOI 1 không tải về được", True, "ok")):
+            class P:
+                pid = 0
+
+                def __init__(self, *a, stdout, **k):
+                    stdout.write(("Đã treo sản phẩm: `treo_1.jpg`\n" + text).encode("utf-8"))
+
+                def poll(self):
+                    return 0
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(cl, "ROOT", Path(d)), \
+                    mock.patch.object(cl, "say"), mock.patch.object(cl.subprocess, "Popen", P), \
+                    mock.patch.object(cl, "load_job", lambda n: {}), mock.patch.object(cl, "unsent_tabs", lambda m: set()), \
+                    mock.patch.object(cl, "recover", lambda n, m: got):
+                self.assertEqual(cl.one("x_1", cl.time.time() + 9), want)
 
 
 if __name__ == "__main__":

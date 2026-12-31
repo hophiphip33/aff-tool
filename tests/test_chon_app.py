@@ -37,20 +37,24 @@ class ChonApp(unittest.TestCase):
             self.assertFalse(ca.enabled())
             self.assertRaises(UserError, ca.call, "cho")
 
-    def go(self, results, post="📱 Đã đăng lên app"):
+    def go(self, results, post="📱 Đã đăng lên app", co_video=False):
         job = {"id": "j", "san_pham": {}, "dau_ra": {}}
         it = iter(results)
-        with mock.patch.multiple(cc, prepare=lambda v: "j", load_job=lambda n: job, save_job=lambda j: None,
+        with mock.patch.multiple(cc, prepare=lambda v: "j", finished_before=lambda v: None, load_job=lambda n: job, save_job=lambda j: None,
                                  server_ready=lambda: True, video_of=lambda j: Path("v.mp4"), log_exception=mock.Mock()), \
                 mock.patch.object(cc.cl, "one", lambda *a: next(it)), mock.patch.object(cc.cl, "say"), \
                 mock.patch.object(cc.cl, "restart_server", lambda: True), \
                 mock.patch.object(cc.auto, "post_to_app", return_value=post) as up, \
+                mock.patch.object(ca, "has_video", return_value=co_video), \
                 mock.patch.object(ca, "report") as rep:
             return cc.make(V), rep.call_args.args, up.called
 
     def test_xong_thi_dang_va_bao(self):
         self.assertEqual(self.go(["ok"]), ("xong", (V["ma"], "xong", ""), True))
         self.assertEqual(self.go(["loi", "ok"])[0], "xong")
+
+    def test_da_co_video_thi_khong_lam_lai(self):
+        self.assertEqual(self.go([], co_video=True), ("xong", (V["ma"], "xong"), False))
 
     def test_het_luot_thi_tra_lai_hang_cho_va_dung(self):
         kq, rep, up = self.go(["dung"])

@@ -57,7 +57,7 @@ def _default_provider():
 def build_tab():
     gr.Markdown("### ⚡ Chạy tự động\nChọn **model**, **quần áo** và **bối cảnh**, bấm **Chạy tự động**. Tool tạo video "
                 f"rồi lưu vào Drive: `{auto.out_root()}\\<tên model>\\<năm-tháng-ngày>\\<mã sản phẩm>_<mô tả>\\`.\n\n"
-                "- **🧥 Treo sản phẩm** (mặc định): quần áo thì một tay cầm móc giơ lên quay góc chéo, giày/mũ/túi đặt trên kệ, không có người mẫu. Tool tự chọn "
+                "- **🧥 Treo sản phẩm** (mặc định): quần áo xen kẽ 2 kiểu (tay cầm móc giơ lên / treo có tay chạm), giày/mũ/túi đặt trên kệ, không có người mẫu. Tool tự chọn "
                 "bối cảnh và động tác tay (2 lượt Muse).\n"
                 "- **🧒 Người mẫu mặc sản phẩm**, có 2 cách:\n"
                 "- **🖼️ Ảnh gốc cố định** (khuyên dùng): video nào cũng bắt đầu từ cùng 1 ảnh gốc, nên **tóc, nền, ánh "

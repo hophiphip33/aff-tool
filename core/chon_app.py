@@ -22,7 +22,7 @@ from core.errors import UserError
 from core.jobs import PRODUCT_FIELDS
 
 KEY = "APP_VIDEO_TOOL_KEY"
-MAX_POST = 30         # số sản phẩm đăng mỗi lần tìm
+MAX_POST = 200        # số sản phẩm đăng mỗi lần tìm
 CHUNK = 10            # web nhận tối đa 10 món mỗi lần
 MAX_JPG = 140_000     # byte, web nhận tối đa 150 KB
 MAY = platform.node() or "may-tinh"
@@ -101,6 +101,13 @@ def post_products(model_id: str, rows: list[dict], skip: set[str] = frozenset())
 
 def waiting() -> list[dict]:
     return call("cho?may=" + urllib.parse.quote(MAY))["viec"]
+
+
+def has_video(ma: str) -> bool:
+    """App đang giữ video của món này và người dùng chưa bấm Sai (bấm Sai hoặc xoá video = muốn làm lại)."""
+    req = urllib.request.Request(app_url() + "/api/kho", headers={"user-agent": "AppVideoAI-Tool"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return any(v.get("maSP") == ma and v.get("doiChieu") != "sai" for v in json.loads(r.read())["videos"])
 
 
 def claim(ma: str) -> bool:

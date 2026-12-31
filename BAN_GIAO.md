@@ -1,7 +1,7 @@
 # Bàn giao cho Claude ở máy kia
 
 File này để Claude trên máy còn lại đọc và làm tiếp. Trả lời người dùng bằng tiếng Việt, ngắn gọn, dễ hiểu (người dùng không phải lập trình viên).
-Cập nhật: 30/12/2026, chiều, từ máy mới. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
+Cập nhật: 31/12/2026, chiều, từ máy mới. Đọc hai dòng "31/12" cuối CLAUDE.md trước: quần áo làm so le 2 kiểu (cầm móc / treo tay chạm), tiêu chí tìm mới, 100 món đang chờ người dùng chọn trên app. Bản mới nhất luôn là `BAN_GIAO.md` trong thư mục tool; bản trên Drive chỉ để đọc lần đầu.
 
 ## 1. Đọc gì trước
 1. File này.

@@ -96,6 +96,7 @@ def prepare(v: dict) -> str:
         raise UserError("Sản phẩm chưa có ảnh nào")
     if not job.get("cho_lam") and video_of(job):      # bấm làm lại: làm lại cả ảnh treo
         job.pop("anh_treo_san", None)
+        job.pop("cam_moc", None)
     job["cho_lam"] = True
     save_job(job)
     return name
@@ -118,6 +119,10 @@ def make(v: dict) -> str:
     try:
         v = with_model(v)
         name = finished_before(v)
+        if not name and ca.has_video(ma):
+            cl.say(ma, "đã có video trên app, không làm lại")
+            ca.report(ma, "xong")
+            return "xong"
         if not name:
             name = prepare(v)
             job = load_job(name)
@@ -130,7 +135,7 @@ def make(v: dict) -> str:
             def one(n, deadline):
                 last[0] = cl.one(n, deadline)
                 return last[0]
-            done, _ = cl.run([name], one, cl.restart_server, time.time())
+            done, _ = cl.run([name], one, cl.restart_server, time.time(), net=cl.wait_net)
             if not done:
                 ca.report(ma, "chon" if last[0] == "dung" else "loi",
                           WHY.get(last[0], "Làm nhiều lần không ra video, xem logs/chay_loat.log"))

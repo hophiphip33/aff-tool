@@ -77,13 +77,21 @@ class TestBienTheTreo(unittest.TestCase):
             low = Image.open(fr.close_scene(src, Path(d) / "k", "giay"))
             self.assertGreater(sum(low.getpixel((45, 3))), 600)    # món nhỏ: giữ phần dưới
 
+    def test_so_le_hai_kieu(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(auto, "save_job"):
+            m = Path(d)
+            (m / "khung_treo").mkdir()
+            jobs = [{} for _ in range(4)]
+            self.assertEqual([auto.pick_held(m, j, "ao") for j in jobs], [True, False, True, False])
+            self.assertTrue(auto.pick_held(m, jobs[0], "ao"))               # làm lại: giữ kiểu, không đổi lượt
+            self.assertFalse(auto.pick_held(m, {}, "giay"))                 # món nhỏ không chiếm lượt
+            self.assertTrue(auto.pick_held(m, {}, "quan"))
+
     def test_quan_ao_cam_moc_mon_nho_dat_ke(self):
         with mock.patch.object(fr, "dress", side_effect=lambda *a, **k: (a[2], k["template"])), \
                 mock.patch.object(fr, "close_scene", return_value="gan"):
-            for kind in ("ao", "ao_khoac", "quan", "bo", ""):
-                self.assertEqual(fr.hang(Path("j"), "m", "canh", kind), ("canh", "treo_tay"))
-            for kind in fr.SMALL_KINDS:
-                self.assertEqual(fr.hang(Path("j"), "m", "canh", kind), ("gan", "treo"))
+            self.assertEqual(fr.hang(Path("j"), "m", "canh", "ao", True), ("canh", "treo_tay"))
+            self.assertEqual(fr.hang(Path("j"), "m", "canh", "ao", False), ("gan", "treo"))
 
     def test_hand_variant_ratio_and_fill(self):
         with tempfile.TemporaryDirectory() as d:

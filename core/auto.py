@@ -123,11 +123,26 @@ def face_count(path: Path) -> int:
     return 0 if faces is None else len(faces)
 
 
+def is_chart(path: Path) -> bool:
+    """Bảng size, hướng dẫn giặt, ảnh quảng cáo chữ: nền phẳng và không có vật nào đủ lớn để là sản phẩm."""
+    img = cv2.imdecode(np.fromfile(str(path), np.uint8), 1)
+    if img is None:
+        return True
+    img = cv2.resize(img, (300, 300))
+    q = (img // 16).astype(int)
+    key = q[..., 0] * 256 + q[..., 1] * 16 + q[..., 2]
+    bg = img[key == np.bincount(key.ravel()).argmax()].mean(0)
+    fg = (np.abs(img.astype(int) - bg).max(2) > 22).astype(np.uint8)
+    n, _, st, _ = cv2.connectedComponentsWithStats(fg)
+    return fg.mean() < 0.5 and (n < 2 or st[1:, 4].max() / fg.size < 0.05)
+
+
 def pick_product_image(job: dict) -> Path | None:
     """Ảnh 1 màu, ít đồ trang trí, và ƯU TIÊN ẢNH KHÔNG CÓ NGƯỜI (tránh gửi ảnh trẻ em thật cho Muse)."""
     imgs = wf.product_images(job)
     if len(imgs) <= 1:
         return imgs[0] if imgs else None
+    imgs = [p for p in imgs if not is_chart(p)] or imgs
     no_face = [p for p in imgs if face_count(p) == 0]
     pool = no_face or imgs
     scores = [(_chroma_spread(p) + imgs.index(p) * 0.5, p) for p in pool]   # hòa điểm thì ưu tiên ảnh đầu
@@ -540,6 +555,26 @@ def pick_scene(scenes: list[Path], used: dict[str, float] | None = None, rng=ran
     return rng.choice([s for s in scenes if used.get(s.stem, 0) == oldest])
 
 
+def pick_held(mdir: Path, job: dict, kind: str) -> bool:
+    """31/12 người dùng: quần áo làm SO LE 2 kiểu. True = tay cầm móc giơ lên, False = treo có tay chạm (món nhỏ luôn False).
+    Nhớ kiểu trong job để làm lại không đổi; kiểu gần nhất nằm trên Drive nên hai máy dùng chung."""
+    if kind in fr.SMALL_KINDS:
+        return False
+    if "cam_moc" not in job:
+        log = fr.hanger_dir(mdir) / "kieu_gan_nhat.txt"
+        try:
+            last = log.read_text(encoding="utf-8").strip()
+        except OSError:
+            last = ""
+        job["cam_moc"] = last != "cam_moc"
+        try:
+            log.write_text("cam_moc" if job["cam_moc"] else "treo", encoding="utf-8")
+        except OSError as e:
+            log_exception("pick_held", e)
+        save_job(job)
+    return job["cam_moc"]
+
+
 def pick_hand_variant(mdir: Path, rng=random) -> Path | None:
     """None = động tác cũ (7_tay_cham.txt); ngược lại là file biến thể."""
     variants = fr.hand_variants(mdir)
@@ -560,9 +595,9 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
     if not hasattr(prov, "frames"):
         raise UserError(f"{prov.label} chưa hỗ trợ kiểu treo sản phẩm. Chọn Muse.")
     kind = (mo.product_types((job.get("san_pham") or {}).get("product_name") or "") or [""])[0]
-    held = fr.held(kind)
+    held = pick_held(mdir, job, kind)
     ready = job_path(job) / "khung" / (job.get("anh_treo_san") or "-")  # 27/12: ảnh treo làm sẵn lúc hết lượt video
-    if ready.name.startswith("treo_tay_") != held:                      # ảnh làm sẵn theo góc cũ thì bỏ
+    if ready.name.startswith("treo_tay_") != held:                      # ảnh làm sẵn khác kiểu thì bỏ
         ready = ready.with_name("-")
     done_in = [s for s in scenes if ready.is_file() and s.stem == job.get("anh_treo_canh")]
     scene = done_in[0] if done_in else pick_scene(contrast_scenes(
@@ -585,7 +620,7 @@ def _run_hanger(job_id: str, settings: dict, product: Path, prov):
     try:
         yield (f"1/4 Bối cảnh `{scene.name}`. Muse treo sản phẩm lên móc (thường 2-10 phút; "
                "không bấm vào cửa sổ Chrome của tool)"), None
-        hung = ready if ready.is_file() else fr.hang(jdir, mdir, scene, kind, product, sp, mau, prov, extra=extra)
+        hung = ready if ready.is_file() else fr.hang(jdir, mdir, scene, kind, held, product, sp, mau, prov, extra=extra)
         set_step(load_job(job_id), "tao_clip", "dang_lam", anh_thay_do=str(hung))
         yield f"   ✅ Đã treo sản phẩm: `{hung.name}`", None
         ref = None if held else mdir / "motion_refs" / HANGER_VIDEO   # video mẫu là kiểu tay chạm áo treo

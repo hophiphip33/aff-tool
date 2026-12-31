@@ -29,10 +29,45 @@ def say(*a):
     print(time.strftime("%H:%M"), *a, flush=True)
 
 
-def run(ids, one, restart, last_ok, clock=time.time):
+MIN_DOWN, MIN_UP = 150_000, 50_000     # byte/giây; chậm hơn thì Muse hay không nhận tin và video tải hụt
+
+
+def speed(*args: str) -> float:
+    try:
+        return float(subprocess.run(["curl", "-s", "-m", "10", "-o", os.devnull, *args], capture_output=True, text=True).stdout)
+    except (OSError, ValueError):
+        return 0.0
+
+
+def net_ok() -> bool:
+    down = speed("-w", "%{speed_download}", "https://speed.cloudflare.com/__down?bytes=1500000")
+    if down < MIN_DOWN:
+        return False
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "a.bin"
+        f.write_bytes(os.urandom(300_000))
+        return speed("-w", "%{speed_upload}", "--data-binary", f"@{f}", "https://speed.cloudflare.com/__up") >= MIN_UP
+
+
+def wait_net(ok=net_ok, sleep=time.sleep) -> None:
+    """31/12: mạng yếu thì đứng chờ, không gửi (khỏi mất lượt). Chỉ báo lúc bắt đầu chờ và lúc mạng ổn lại."""
+    if ok():
+        return
+    say("mạng yếu, chờ mạng ổn mới gửi")
+    good = 0
+    while good < 2:
+        sleep(30 if not good else 5)
+        good = good + 1 if ok() else 0
+    say("mạng ổn, làm tiếp")
+
+
+def run(ids, one, restart, last_ok, clock=time.time, net=lambda: None):
     """one(mã, hạn chót) → "ok" | "loi" | "qua_gio" | "bo" | "hut" | "chua_gui" | "dung". Trả về (xong, chưa xong)."""
     queue, tries, done, skipped, restarts, lost, stuck = list(ids), {}, [], [], 0, 0, 0
     while queue:
+        t = clock()
+        net()
+        last_ok += clock() - t       # thời gian chờ mạng không tính vào 30 phút
         if clock() - last_ok >= LIMIT or stuck >= 2:   # 2 lần liền không gửi được: chờ thêm cũng vô ích
             if restarts >= MAX_RESTARTS:
                 say(f"đã khởi động lại {restarts} lần mà vẫn không ra video, DỪNG")
@@ -113,6 +148,29 @@ def unsent_tabs(mark: str = "") -> set:
         return set()
 
 
+def recover(name: str, mark: str) -> bool:
+    """31/12: Muse đã làm xong video mà server không lấy được file: mở lại đúng chat đó để tải, không tốn lượt."""
+    code, py = name.split("_")[-1], str(SERVER / ".venv/Scripts/python.exe")
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    say(code, "Muse đã làm xong nhưng server lấy hụt, tìm video trong chat")
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            found, url, mp4 = Path(d) / "chat.json", Path(d) / "url.txt", Path(d) / f"{code}.mp4"
+            subprocess.run([py, "lay_lai_video/tim_chat.py", str(found), f"{code}={mark}"], cwd=ROOT, env=env,
+                           capture_output=True, timeout=400)
+            for u in reversed(json.loads(found.read_text()).get(code) or []):
+                url.write_text(u)
+                subprocess.run([py, "lay_lai_video/lay_video.py", str(url), str(mp4), "300", f"{found}.all"], cwd=ROOT, env=env,
+                               capture_output=True, timeout=420)
+                if mp4.exists():
+                    out = subprocess.run([sys.executable, "lay_lai_video/gan_vao_job.py", code, str(mp4)], cwd=ROOT, env=env,
+                                         capture_output=True, timeout=600).stdout.decode("utf-8", "replace")
+                    return "SOI TAY" in out
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        say(code, "không lấy lại được:", str(e)[:150])
+    return False
+
+
 def one(name, deadline):
     code, t0 = name.split("_")[-1], time.time()
     text = ((load_job(name).get("tu_dong") or {}).get("san_pham") or "").strip()
@@ -154,7 +212,11 @@ def one(name, deadline):
         return "chua_gui"
     err = " ".join(out[out.find("LOI "):][:300].split()) if "LOI " in out else "bị ngắt" if late else out[-200:]
     say(code, "QUÁ GIỜ" if late else "LỖI", mins, err)
-    if "không tải về được" in out:
+    lost = "không tải về được" in out
+    if (lost or (pic and "bằng chữ" in out)) and recover(name, mark):
+        say(code, "XONG, đã lấy lại video từ chat (không tốn thêm lượt)")
+        return "ok"
+    if lost:
         return "hut"
     if re.search(r"country/region|quốc gia|khu vực", out):   # tài khoản bị chặn theo khu vực: không gửi lại
         return "dung"
@@ -174,16 +236,21 @@ Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Where-Object { $_.Co
 """
 
 
+def spawn_server() -> None:
+    with open(ROOT / "logs" / f"server_{time.strftime('%m%d_%H%M')}.log", "ab") as log:
+        subprocess.Popen([str(SERVER / ".venv/Scripts/python.exe"), "-m", "muse2api"], cwd=SERVER, stdout=log, stderr=log,
+                         env={**os.environ, "MUSE2API_IMAGE_FULLRES_WAIT": "120", "PYTHONUTF8": "1"},
+                         creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+
+
 def restart_server() -> bool:
     """Chỉ tắt server muse2api và Chrome riêng của nó, rồi bật lại (chờ tải video 120 giây)."""
     if not (SERVER / ".venv/Scripts/python.exe").exists():
         return False
     subprocess.run(["powershell", "-NoProfile", "-Command", STOP_PS], capture_output=True)
     time.sleep(2)
-    with open(ROOT / "logs" / f"server_{time.strftime('%m%d_%H%M')}.log", "ab") as log:
-        subprocess.Popen([str(SERVER / ".venv/Scripts/python.exe"), "-m", "muse2api"], cwd=SERVER, stdout=log, stderr=log,
-                         env={**os.environ, "MUSE2API_IMAGE_FULLRES_WAIT": "120", "PYTHONUTF8": "1"},
-                         creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+    # qua một tiến trình trung gian thoát ngay, để dừng tool không kéo server tắt theo
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--bat-server"])
     for _ in range(30):
         time.sleep(3)
         r = subprocess.run(["curl", "-s", "-m", "3", "http://127.0.0.1:18610/readyz"], capture_output=True, text=True).stdout
@@ -202,6 +269,9 @@ def alive(pid):
 
 def main():
     args, start = sys.argv[1:], time.time()
+    if "--bat-server" in args:
+        spawn_server()
+        return 0
     if "--cho" in args:
         i = args.index("--cho")
         pid = int(args[i + 1])
@@ -212,7 +282,7 @@ def main():
     names = pending([a for a in args if a.isdigit()])
     last = max([p.stat().st_mtime for p in (ROOT / "jobs").glob("*/soi_tay.jpg")] + [start])
     say(len(names), "món")
-    done, left = run(names, one, restart_server, last)
+    done, left = run(names, one, restart_server, last, net=wait_net)
     say(f"HẾT: xong {len(done)}, chưa xong {len(left)}:", *[n.split("_")[-1] for n in left])
     return bool(left)
 
