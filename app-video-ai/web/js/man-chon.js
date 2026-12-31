@@ -5,18 +5,20 @@ import { chonSP, gioChuan, kho } from './kho.js';
 const tien = n => n.toLocaleString('vi-VN');
 const TT = { chon: ['Đang chờ máy tính làm', ''], dang_lam: ['Đang làm video', 'g'], xong: ['Đã có video', 'g'], loi: ['Chưa làm được', 'w'] };
 const dangGui = new Set();
+// Đã có video trên app thì ẩn. Còn ghi chú là video chưa lên được app, vẫn hiện để người dùng biết.
+export const conHien = s => s.trangThai !== 'xong' || !!s.ghiChu;
 
 export function veChon(goc) {
   const d = kho.duLieu, dau = '<header class="top"><a class="chu" href="#/">‹ Kho video</a><h1 class="nho">Chọn sản phẩm</h1><span></span></header>';
   if (!d) { goc.innerHTML = dau + `<p class="cho">${esc(kho.matMang ? 'Không có mạng' : kho.loi || 'Đang tải sản phẩm…')}</p>`; return; }
-  const gio = gioChuan(), ds = d.sanPham || [], nhom = new Map();
+  const gio = gioChuan(), ds = (d.sanPham || []).filter(conHien), nhom = new Map();
   for (const s of ds) { const n = ngayVN(s.lucLen); nhom.set(n, [...(nhom.get(n) || []), s]); }
   const nhac = kho.matMang ? 'Mất mạng. Đang hiện danh sách lần trước.'
     : kho.loi || (ds.some(s => s.trangThai === 'chon') && !(gio - (d.nhipTool?.luc || 0) < 5 * 60e3)
       ? 'Máy tính chưa mở tool. Sản phẩm đã chọn sẽ được làm khi tool mở lên.' : '');
   goc.innerHTML = dau + (nhac ? `<div class="nhac">${esc(nhac)}</div>` : '') + '<main class="ds">' +
     (ds.length ? [...nhom].map(([ma, ss]) => `<div class="day"><span>${tenNgay(ma, gio)} <small>${ss.length} sản phẩm</small></span></div>` + ss.map(hang).join('')).join('')
-      : '<div class="trong"><b>Chưa có sản phẩm nào</b>Tìm sản phẩm trong tool trên máy tính, kết quả sẽ tự hiện ở đây.</div>') + '</main>';
+      : '<div class="trong"><b>Không còn sản phẩm nào để chọn</b>Tìm sản phẩm trong tool trên máy tính, kết quả sẽ tự hiện ở đây.</div>') + '</main>';
 }
 
 function hang(s) {
