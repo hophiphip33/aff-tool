@@ -501,6 +501,11 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 
 - **31/12: gửi link sản phẩm trên app (người dùng yêu cầu).** Màn Chọn sản phẩm có ô dán link TikTok (nhận cả link rút gọn vt.tiktok.com và đoạn chữ chia sẻ). Món vào thẳng hàng chờ; tool chưa mở thì nằm đó, mở `chay_tool.bat` là làm. Tool hỏi Kalodata tên và ảnh (`cho_chon.from_link`, 2 lần gọi, khoảng 0,2 credit/món), model lấy `AUTO.model`, không có thì model đầu tiên. Link rút gọn chỉ đọc nơi chuyển hướng, không đọc nội dung trang TikTok. Món đã có video thì ẩn khỏi màn chọn. Phải bật lại `cho_chon.py` bản mới TRƯỚC khi đưa web lên. Chưa thử với link và Kalodata thật.
 
+- **31/12: ba thư mục nằm ngang hàng (người dùng yêu cầu):** `aff_tool\aff_tool` (tool), `aff_tool\app-video-ai` (web), `aff_tool\local-video-api` (server). Mọi chỗ ở trên ghi `app-video-ai/` hay `local-video-api/` nằm trong thư mục tool là CŨ: giờ là `../app-video-ai/`, `../local-video-api/`.
+  - Web có `.git` riêng, nhánh `app-video-ai` trong cùng kho GitHub `aff-tool`; `dong_bo.ps1` đồng bộ cả tool (nhánh `main`) lẫn web.
+  - Server KHÔNG lên GitHub, chỉ có ở máy này (kể cả `lay_cookie.*`). Trong đó `.env`, `data/`, `textapi.txt` có key và phiên đăng nhập: không bao giờ đưa lên.
+  - Máy kia lấy web: đứng ở thư mục cha của tool, chạy `git clone -b app-video-ai https://github.com/hophiphip33/aff-tool.git app-video-ai`.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**

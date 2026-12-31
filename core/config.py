@@ -18,7 +18,7 @@ DEFAULTS = {
     "FFMPEG_DIR": "C:/ffmpeg/bin",
     "VIDEO_OUT_DIR": "G:/My Drive/AI_Videos",   # nơi Chạy tự động lưu video, chia thư mục theo ngày
     # API video local (muse2api). API key KHÔNG nằm ở đây vì config.json được đồng bộ lên GitHub: xem local_video_api_key().
-    "LOCAL_VIDEO_API": {"URL": "http://127.0.0.1:18610", "SERVER_DIR": "local-video-api",
+    "LOCAL_VIDEO_API": {"URL": "http://127.0.0.1:18610", "SERVER_DIR": "../local-video-api",
                         "TIMEOUT_GIAY": 1800, "POLL_GIAY": 5},
 }
 
@@ -84,7 +84,7 @@ def local_video_api_key() -> str:
     if key:
         return key
     try:
-        lines = (Path(local_video_api()["SERVER_DIR"]) / ".env").read_text(encoding="utf-8-sig").splitlines()
+        lines = (ROOT / local_video_api()["SERVER_DIR"] / ".env").read_text(encoding="utf-8-sig").splitlines()
     except (OSError, ValueError):
         return ""
     for line in lines:

@@ -63,6 +63,29 @@ if ($GitOut -ne '0') {
     if ((Invoke-Git @('push', '-q', 'origin', 'HEAD:main')) -ne 0) { Stop-Sync "Chua gui duoc, lan sau thu lai: $GitOut" 1 }
     Write-SyncLog 'Da gui code len GitHub.'
 }
+# Web App Up Video nam canh tool (..\app-video-ai): git rieng, nhanh app-video-ai trong cung kho GitHub.
+# Server ..\local-video-api co key va phien dang nhap: khong dong bo.
+$ToolRoot = $Root
+$Web = 'app-video-ai'
+$Root = Join-Path (Split-Path $ToolRoot -Parent) $Web
+if (Test-Path (Join-Path $Root '.git')) {
+    [void](Invoke-Git @('rev-parse', '--abbrev-ref', 'HEAD'))
+    if ($GitOut -ne $Web) { Stop-Sync "$Web`: khong o dung nhanh, bo qua." 1 }
+    if ((Invoke-Git @('add', '-A')) -ne 0) { Stop-Sync "$Web`: LOI add: $GitOut" 1 }
+    [void](Invoke-Git @('diff', '--cached', '--quiet'))
+    if ($LASTEXITCODE -eq 1 -and (Invoke-Git @('commit', '-q', '-m', "Tu dong luu tu $env:COMPUTERNAME $(Get-Date -Format 'yyyy-MM-dd HH:mm')")) -ne 0) { Stop-Sync "$Web`: LOI commit: $GitOut" 1 }
+    if ((Invoke-Git @('fetch', '-q', 'origin', $Web)) -ne 0) { Stop-Sync "$Web`: chua lay duoc ban tren GitHub: $GitOut" 1 }
+    if ((Invoke-Git @('rebase', "origin/$Web")) -ne 0) {
+        [void](Invoke-Git @('rebase', '--abort'))
+        Stop-Sync "$Web`: BI TRUNG, hai may cung sua mot cho. Code may nay giu nguyen, nho Claude gop lai." 2
+    }
+    [void](Invoke-Git @('rev-list', '--count', "origin/$Web..HEAD"))
+    if ($GitOut -ne '0') {
+        if ((Invoke-Git @('push', '-q', 'origin', "HEAD:$Web")) -ne 0) { Stop-Sync "$Web`: chua gui duoc: $GitOut" 1 }
+        Write-SyncLog "$Web`: da gui len GitHub."
+    }
+}
+$Root = $ToolRoot
 if (Test-Path $Marker) { Remove-Item -LiteralPath $Marker }
 if (-not $Quiet) { Write-SyncLog 'Xong: may nay da giong ban tren GitHub.' }
 exit 0

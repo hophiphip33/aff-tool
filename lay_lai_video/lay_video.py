@@ -1,6 +1,6 @@
 """Mở đúng thread trong tab mới, lấy video qua khung xem to, rồi đóng tab đó."""
 import asyncio,base64,json,sys,time,urllib.request,websockets
-sys.path.insert(0,'local-video-api/src')
+sys.path.insert(0,'../local-video-api/src')
 from muse2api.drivers.browser import dom
 URL=open(sys.argv[1]).read().strip(); OUT=sys.argv[2]; MAX=int(sys.argv[3])
 B='http://127.0.0.1:19210'; get=lambda p: json.load(urllib.request.urlopen(B+p,timeout=5))

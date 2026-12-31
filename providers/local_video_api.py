@@ -1,6 +1,6 @@
 """Provider gọi API tạo video chạy trên máy này (muse2api, http://127.0.0.1:18610).
 
-Đặc tả: local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
+Đặc tả: ../local-video-api/API_SPEC.txt. Gửi ảnh dạng JSON data URL (đúng thứ tự), hỏi trạng thái tới khi xong,
 rồi tải file .mp4. API này vẫn dùng tài khoản muse.ai, nên mỗi lần tạo vẫn tốn lượt Muse.
 
 Khác cách điều khiển trình duyệt (providers/muse.py):
@@ -140,7 +140,7 @@ class LocalVideoApiProvider(Provider):
     def _offline() -> str:
         cfg = local_video_api()
         return (f"Không kết nối được API video local ở `{cfg['URL']}`. Server chưa bật: chạy "
-                f"`{Path(cfg['SERVER_DIR']) / 'start_server.bat'}` (hoặc mở lại tool bằng `chay_tool.bat`), chờ vài giây rồi thử lại.")
+                f"`{(ROOT / cfg['SERVER_DIR'] / 'start_server.bat').resolve()}` (hoặc mở lại tool bằng `chay_tool.bat`), chờ vài giây rồi thử lại.")
 
     def _submit(self, path: str, body: dict) -> dict:
         """Gửi yêu cầu. Chỉ gửi lại khi 429 (server chưa nhận). Hết giờ chờ thì KHÔNG gửi lại, vì server có thể

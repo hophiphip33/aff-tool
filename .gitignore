@@ -16,7 +16,6 @@ cache/
 *.mp4
 *.rar
 *.zip
-# server API video (co key, phien dang nhap, git rieng): KHONG dua len GitHub
-/local-video-api/*
-!/local-video-api/lay_cookie.py
-!/local-video-api/lay_cookie.bat
+# hai thu muc nay nam CANH thu muc tool (../), git rieng; lo co ban sao o day thi khong dua len
+/local-video-api/
+/app-video-ai/

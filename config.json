@@ -11,7 +11,7 @@
   "VIDEO_OUT_DIR": "G:/My Drive/AI_Videos",
   "LOCAL_VIDEO_API": {
     "URL": "http://127.0.0.1:18610",
-    "SERVER_DIR": "local-video-api",
+    "SERVER_DIR": "../local-video-api",
     "TIMEOUT_GIAY": 1800,
     "POLL_GIAY": 5
   },

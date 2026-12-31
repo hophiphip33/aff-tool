@@ -111,7 +111,7 @@ Chọn job, chọn **dịch vụ** và **ảnh áo**, chỉ chọn 1 ảnh có �
   - Mỗi lần chạy tốn 1 lượt Muse, mất 5-30 phút.
   - Trong lúc chạy, **không bấm vào cửa sổ Chrome** mà tool mở ra.
   - Phải đăng nhập Muse trước, một lần duy nhất.
-- **API video local (muse2api)**: gọi server ở `local-video-api\` (nằm trong thư mục tool) thay cho cửa sổ Chrome của tool. `chay_tool.bat` tự bật server.
+- **API video local (muse2api)**: gọi server ở `local-video-api\` (nằm cạnh thư mục tool) thay cho cửa sổ Chrome của tool. `chay_tool.bat` tự bật server.
   - Vẫn tốn lượt của tài khoản Muse trong server. Gửi được nhiều ảnh, nhưng **không gửi được video mẫu**.
   - Chọn dịch vụ mặc định, đổi URL và API key ở tab ⚙️ Cài đặt.
 - **ComfyUI** và **API trả phí**: chưa dùng được. Card đồ họa 4GB không đủ, và chưa chọn dịch vụ trả phí.

@@ -9,9 +9,9 @@ if not exist ".venv\Scripts\python.exe" (
 )
 rem API video local: chua chay thi bat ngam. May khong co thu muc nay thi bo qua.
 call :cong_api && goto :mo_tool
-if not exist "%~dp0local-video-api\start_server.bat" goto :mo_tool
+if not exist "%~dp0..\local-video-api\start_server.bat" goto :mo_tool
 echo Dang bat API video local (cong 18610)...
-start "muse2api" /min "%~dp0local-video-api\start_server.bat"
+start "muse2api" /min "%~dp0..\local-video-api\start_server.bat"
 for /l %%i in (1,1,20) do (
     call :cong_api && goto :mo_tool
     ping -n 2 127.0.0.1 >nul

@@ -16,8 +16,8 @@ from pathlib import Path
 
 from core.jobs import job_path, list_jobs, load_job, save_job
 
-ROOT = Path(__file__).parent
-SERVER = ROOT / "local-video-api"
+ROOT = Path(__file__).resolve().parent
+SERVER = ROOT.parent / "local-video-api"   # nằm cạnh thư mục tool
 LIMIT = 30 * 60        # giây không có video nào thì khởi động lại server
 VIDEO_GRACE = 5 * 60   # vừa gửi bước video thì chờ thêm, khỏi mất lượt
 MAX_RESTARTS = 3       # khởi động lại liên tiếp mà vẫn không ra video thì dừng
