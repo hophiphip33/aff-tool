@@ -10,6 +10,7 @@
 - v7: Cài đặt hiện bản cất trong máy (tên, dung lượng) và nút Xóa hết bản cất.
 - v8 (30/12, đã đưa lên web mới https://app-up-video.appupvideo.workers.dev, dạng Workers, tài khoản khác): màn Chọn sản phẩm (`may-chu/san-pham.js`, `web/js/man-chon.js`), đối chiếu video với ảnh sản phẩm (`may-chu/doi-chieu.js`), đường `/api/tool/*` cho tool. Bảng D1 mới tự tạo.
 - v9 (31/12, đã đưa lên web): món đã có video ẩn khỏi màn Chọn sản phẩm; ô dán link sản phẩm TikTok (`may-chu/doc-link.js`, `POST /api/san-pham-link`), tool gửi bù tên và ảnh qua `POST /api/tool/thong-tin/<mã>`.
+- v10 (31/12, đã đưa lên web): nút Xoá ở màn Chọn sản phẩm (`DELETE /api/san-pham/<mã>`, trạng thái `an`). Món đã xoá không hiện lại khi tìm lần sau, dán link thì làm được. Món đang làm thì không xoá được.
 - Đã bỏ: Google, R2 (đòi thẻ), mã chung.
 
 ## Nghiệm thu

@@ -1,6 +1,6 @@
 // Màn chọn sản phẩm: bấm "Làm video" thì tool trên máy tính nhận và làm.
 import { $, bao, esc, hoi, ngayVN, tenNgay } from './tien-ich.js';
-import { chonSP, gioChuan, guiLink, kho } from './kho.js';
+import { chonSP, gioChuan, guiLink, kho, xoaSP } from './kho.js';
 
 const tien = n => n.toLocaleString('vi-VN');
 const TT = { chon: ['Đang chờ máy tính làm', ''], dang_lam: ['Đang làm video', 'g'], xong: ['Đã có video', 'g'], loi: ['Chưa làm được', 'w'] };
@@ -55,16 +55,19 @@ function hang(s) {
     : s.trangThai === 'chon' ? `<button class="btn l" data-thoi="${s.ma}" ${khoa}>Bỏ chọn</button>` : '';
   return `<div class="sp"><div class="th">${s.coAnh ? `<img src="/anh-sp/${s.ma}?l=${s.lucLen}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
     <div><b>${esc(s.ten)}</b><small>${so}</small>${chu ? `<small class="${mau}">${chu}${s.ghiChu ? ': ' + esc(s.ghiChu) : ''}</small>` : ''}
-    <div class="nhanh"><a class="chu" href="https://shop.tiktok.com/view/product/${s.ma}?region=VN&locale=vi" target="_blank" rel="noopener noreferrer">Xem trên TikTok</a></div>${nut}</div></div>`;
+    <div class="nhanh"><a class="chu" href="https://shop.tiktok.com/view/product/${s.ma}?region=VN&locale=vi" target="_blank" rel="noopener noreferrer">Xem trên TikTok</a>${s.trangThai === 'dang_lam' ? '' : `<button class="chu xoa" data-xoa="${s.ma}" aria-label="Xoá ${esc(s.ten)}" ${khoa}>Xoá</button>`}</div>${nut}</div></div>`;
 }
 
 export async function bamChon(e, veLai) {
-  const b = e.target.closest('[data-lam],[data-thoi]');
+  const b = e.target.closest('[data-lam],[data-thoi],[data-xoa]');
   if (!b) return;
-  const bat = !!b.dataset.lam, ma = b.dataset.lam || b.dataset.thoi;
+  const bat = !!b.dataset.lam, ma = b.dataset.lam || b.dataset.thoi || b.dataset.xoa;
   if (dangGui.has(ma)) return;
   dangGui.add(ma); b.disabled = true;
-  try { await chonSP(ma, bat); bao(bat ? 'Đã chọn, máy tính sẽ làm video' : 'Đã bỏ chọn'); }
-  catch (x) { bao(x.message || 'Chưa chọn được, thử lại'); }
+  try {
+    if (b.dataset.xoa) { await xoaSP(ma); bao('Đã xoá sản phẩm khỏi danh sách'); }
+    else { await chonSP(ma, bat); bao(bat ? 'Đã chọn, máy tính sẽ làm video' : 'Đã bỏ chọn'); }
+  }
+  catch (x) { bao(x.message || 'Chưa làm được, thử lại'); }
   finally { dangGui.delete(ma); veLai(); }
 }

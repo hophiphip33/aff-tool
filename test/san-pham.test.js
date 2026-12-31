@@ -64,6 +64,26 @@ test('bỏ chọn, lỗi thì chọn lại được', async () => {
   assert.equal((await kho()).sanPham[0].ghiChu, 'Hết lượt');
   assert.equal((await chon(ma(1))).status, 200);
 });
+test('xoá món không muốn làm', async () => {
+  const xoa = (m, origin = 'https://x.test') => goi('/api/san-pham/' + m, 'DELETE', undefined, origin ? { origin } : {});
+  const con = async () => (await kho()).sanPham.map(s => s.ma);
+  await dang(1, 2, 3);
+  assert.equal((await xoa(ma(1), null)).status, 403);
+  assert.equal((await xoa(ma(9))).status, 404);
+  assert.equal((await xoa(ma(1))).status, 200);
+  assert.deepEqual(await con(), [ma(2), ma(3)]);
+  await dang(1); // tìm lại ra món đã xoá thì không hiện nữa
+  assert.deepEqual(await con(), [ma(2), ma(3)]);
+  assert.equal((await chon(ma(1))).status, 404);
+  await chon(ma(2));
+  assert.equal((await xoa(ma(2))).status, 200); // đang chờ làm thì máy tính không nhận nữa
+  assert.deepEqual(await viec(), []);
+  assert.equal(await nhan(2), false);
+  await chon(ma(3)); await nhan(3);
+  assert.equal((await xoa(ma(3))).status, 409);
+  assert.equal((await goi('/api/san-pham-link', 'POST', { link: 'https://shop.tiktok.com/view/product/' + ma(1) }, { origin: 'https://x.test' })).status, 200);
+  assert.deepEqual((await viec()).map(v => v.ma), [ma(3), ma(1)]);
+});
 test('chặn sai khoá, trang khác, dữ liệu sai', async () => {
   for (const [p, m] of [['dang', 'POST'], ['cho', 'GET'], ['nhan/' + ma(1), 'POST']]) assert.equal((await tool(p, m, m === 'POST' ? {} : undefined, 'sai')).status, 401);
   await dang(1);

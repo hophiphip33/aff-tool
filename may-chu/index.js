@@ -61,6 +61,12 @@ async function dinhTuyen(req, env, ctx) {
       if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
       return json(await chonSanPham(req, db, p[2], gio));
     }
+    case 'DELETE san-pham/*': {
+      if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
+      if (!sp.laMa(p[2]) || !await sp.tim(db, p[2], gio)) throw new Loi(404, 'Sản phẩm này không còn trong danh sách');
+      if (!await sp.boDi(db, p[2], gio)) throw new Loi(409, 'Máy tính đang làm sản phẩm này, chờ xong rồi xoá');
+      return json({ xong: true });
+    }
     case 'POST san-pham-link': {
       if (nguon !== url.origin) throw new Loi(403, 'Không cho phép');
       return json(await themTuLink(req, db, gio));

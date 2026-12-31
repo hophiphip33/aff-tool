@@ -1,6 +1,7 @@
 // Sản phẩm chờ chọn: tool trên máy tính đăng lên, người dùng chọn trên điện thoại, tool nhận về làm video.
 // Hoặc người dùng dán link, app cho vào hàng chờ luôn.
 // Trạng thái: moi -> chon -> dang_lam -> xong | loi. Tool gửi 'chon' để trả lại hàng chờ.
+// an: người dùng bấm Xoá. Giữ dòng lại để lần tìm sau không hiện nữa; dán link thì làm lại được.
 import { CHON_NGAY, CHON_TOI_DA, GIU_SP } from './cau-hinh.js';
 
 export const BANG_SP = `CREATE TABLE IF NOT EXISTS san_pham (
@@ -11,7 +12,7 @@ export const BANG_SP = `CREATE TABLE IF NOT EXISTS san_pham (
 export const khoaAnhSP = ma => `sp/${ma}`;
 export const laMa = s => /^\d{12,25}$/.test(s || '');
 
-const CON = "(trang_thai IN ('chon','dang_lam') OR luc_sua>?)";
+const CON = "(trang_thai IN ('chon','dang_lam') OR (trang_thai<>'an' AND luc_sua>?))";
 export const tim = (db, ma, gio) => db.prepare(`SELECT * FROM san_pham WHERE ma=? AND ${CON}`).bind(ma, gio - GIU_SP).first();
 export const danhSach = async (db, gio) =>
   (await db.prepare(`SELECT * FROM san_pham WHERE ${CON} ORDER BY luc_len DESC, rowid LIMIT 200`).bind(gio - GIU_SP).all()).results;
@@ -45,9 +46,12 @@ export async function chon(db, ma, bat, gio) {
   const d = await db.prepare("SELECT COALESCE(SUM(trang_thai='chon'),0) AS cho, COALESCE(SUM(luc_chon>?),0) AS ngay FROM san_pham").bind(gio - 86400e3).first();
   if (d.cho >= CHON_TOI_DA) return `Đang có ${d.cho} sản phẩm chờ làm, đợi bớt rồi chọn tiếp`;
   if (d.ngay >= CHON_NGAY) return 'Hôm nay đã chọn quá nhiều sản phẩm, mai chọn tiếp';
-  const r = await db.prepare("UPDATE san_pham SET trang_thai='chon', ghi_chu='', may=NULL, luc_chon=?, luc_sua=? WHERE ma=? AND trang_thai IN ('moi','loi','xong')").bind(gio, gio, ma).run();
+  const r = await db.prepare("UPDATE san_pham SET trang_thai='chon', ghi_chu='', may=NULL, luc_chon=?, luc_sua=? WHERE ma=? AND trang_thai IN ('moi','loi','xong','an')").bind(gio, gio, ma).run();
   return doi(r) ? '' : 'Sản phẩm này đã được chọn rồi';
 }
+
+export const boDi = async (db, ma, gio) =>
+  doi(await db.prepare("UPDATE san_pham SET trang_thai='an', ghi_chu='', luc_sua=? WHERE ma=? AND trang_thai<>'dang_lam'").bind(gio, ma).run()) > 0;
 
 // Người dùng dán link: chưa có thì thêm dòng trống (tool tự hỏi tên, ảnh sau) rồi chọn luôn. model rỗng = model mặc định của tool.
 export async function themLink(db, ma, gio) {
