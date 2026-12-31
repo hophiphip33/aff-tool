@@ -498,7 +498,7 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - `cho_chon.py` nhận món là chạy ngay với ảnh tự chọn, không có mô tả. Muốn đẹp thì trước khi bật nó: gọi `cho_chon.prepare(v)` cho từng món trong `chon_app.waiting()`, xem ảnh, cắt mặt người/giày Nike rồi ghi `job["tu_dong"]`.
   - Giữ lại quần jean `1732769766746392154` (túi in LOUI/VUIT + hoa văn Louis Vuitton, nghi nhái), chờ người dùng quyết.
   - Server không lên được với lỗi `'NoneType' object has no attribute 'splitlines'`: có chương trình đang chạy mà dòng lệnh chứa ký tự không phải UTF-8. Đã sửa ở `local-video-api/src/muse2api/drivers/browser/chromium.py` (`errors="replace"` trong `_run_scan_command`); chỉ có ở máy này vì server không đồng bộ.
-
+
 - **31/12: gửi link sản phẩm trên app (người dùng yêu cầu).** Màn Chọn sản phẩm có ô dán link TikTok (nhận cả link rút gọn vt.tiktok.com và đoạn chữ chia sẻ). Món vào thẳng hàng chờ; tool chưa mở thì nằm đó, mở `chay_tool.bat` là làm. Tool hỏi Kalodata tên và ảnh (`cho_chon.from_link`, 2 lần gọi, khoảng 0,2 credit/món), model lấy `AUTO.model`, không có thì model đầu tiên. Link rút gọn chỉ đọc nơi chuyển hướng, không đọc nội dung trang TikTok. Món đã có video thì ẩn khỏi màn chọn. Phải bật lại `cho_chon.py` bản mới TRƯỚC khi đưa web lên. Đã đưa lên web 31/12; chưa thử với link sản phẩm và Kalodata thật.
 
 - **31/12: ba thư mục nằm ngang hàng (người dùng yêu cầu):** `aff_tool\aff_tool` (tool), `aff_tool\app-video-ai` (web), `aff_tool\local-video-api` (server). Mọi chỗ ở trên ghi `app-video-ai/` hay `local-video-api/` nằm trong thư mục tool là CŨ: giờ là `../app-video-ai/`, `../local-video-api/`.
@@ -509,7 +509,7 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
 - **31/12: dashboard server có nút "Xoá tất cả tài khoản"** (người dùng yêu cầu; `DELETE /admin/accounts`, có hộp hỏi lại 1 lần). Claude không tự bấm. Chỉ có ở máy này vì server không đồng bộ.
 - **31/12: 10 món họa tiết boy phố `20261231_*`** đã đăng lên app, đã cắt ảnh và ghi mô tả, CHƯA làm video. Món gửi bằng link `1738780006899877784` (áo phao tay len) đang ở hàng chờ: tool từng tự chọn ảnh chỉ có một góc áo, đã sửa bằng tay. `cho_chon.py` đang tắt.
 - **31/12: MỌI video quần áo dùng góc CẦM MÓC** (người dùng gửi ảnh mẫu): góc nhìn của người cầm, một tay từ mép trái giơ móc gỗ đen, sản phẩm xoay chéo 3/4, to, nền tối phía sau. Mẫu prompt `8_cam_moc.txt` (ảnh), `9_xoay_moc_tay.txt` (video, chỉ xoay cổ tay, tay không chạm vải). Giày, mũ, túi, kính, phụ kiện vẫn đặt trên kệ (mẫu 6 + 7). Code: `frames.hang/held`, `auto._run_hanger`; ảnh góc mới tên `treo_tay_*`, ảnh làm sẵn theo góc cũ thì tool tự bỏ. Người dùng muốn **xem 1 video mẫu trước rồi mới quyết định** làm tiếp 4 món link.
-- **31/12: nâng kho web lên 4,5 GB miễn phí** (Durable Objects, `../app-video-ai/may-chu/kho-video.js`; mỗi video một ngăn, xoá là trả chỗ ngay). Code xong, đã thử trên máy; CHƯA đưa lên web, chờ người dùng đồng ý.
+- **31/12: nâng kho web lên 4,5 GB miễn phí** (Durable Objects, `../app-video-ai/may-chu/kho-video.js`; mỗi video một ngăn, xoá là trả chỗ ngay). ĐÃ đưa lên web 31/12.
 - Màn Chọn sản phẩm có nút Xoá (đã lên web 31/12). Món đang chờ: dép PALEMO `1736988539468285680`, áo gió đỏ mận `1738737382158927418`, ALEX TROY `1738770778173900495`, hoodie Unleash Your Lion `1733315334905038007` (đã có ảnh + mô tả). Để lại vì nghi nhái Dolce & Gabbana: `1739118791310804436`, `1738653799618676180`.
 
 ## Việc tiếp theo
