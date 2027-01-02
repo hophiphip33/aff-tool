@@ -82,3 +82,11 @@ dialog h2{font-size:20px;margin:0}dialog p{margin:6px 0 16px;color:var(--mut)}di
 .dan-link{padding:4px var(--le) 8px}.dan-link label{display:block;font-size:15px;color:var(--mut);margin-bottom:4px}
 .dan-link>div{display:grid;grid-template-columns:1fr auto;gap:8px}.dan-link .btn{width:auto;padding:8px 14px}
 .dan-link input{width:100%;background:var(--card);border:1.5px solid var(--vien);border-radius:8px;padding:11px 12px;font-size:16px;min-height:48px}
+
+.kiem-ngay{background:var(--co);border-color:var(--co);color:#fff}.kiem-ngay span{color:#fff}
+.it.cap2{grid-template-columns:54px 54px 1fr 44px;column-gap:6px}.it.cap2 .mo,.it.cap2 .nhanh{grid-column:3;margin-left:6px}.it.cap2 .ck{grid-column:4}
+.sp-that{background:var(--card);border:1px solid var(--line)}.sp-that img{object-fit:contain}
+.xem.kiem{padding-bottom:calc(96px + var(--duoi))}.xem.kiem video,.kiem .that{height:min(52dvh,560px)}
+.that.khong{display:grid;place-items:center;padding:12px;text-align:center;color:var(--mut)}
+.canh-bao{margin:0 0 8px}.ba{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.so{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;color:var(--mut);font-size:15px}

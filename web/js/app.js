@@ -6,16 +6,18 @@ import * as catMay from './cat-may.js';
 import * as them from './them-video.js';
 import { bamKho, dungTaiKho, veBar, veKho } from './man-kho.js';
 import { bamXem, luuSua, veNutLuu, veSua, veXem } from './man-video.js';
+import { bamKiem, veKiem } from './man-kiem.js';
 import { bamChon, guiForm, veChon } from './man-chon.js';
 import { bamCaiDat, guiCaiDat, veBanCat, veCaiDat } from './man-cai-dat.js';
 
 const goc = $('#app');
 let man = '', id = '', cuonKho = 0;
-const docHash = () => { const [, m = '', i = ''] = location.hash.split('/'); return [['xem', 'sua', 'chon', 'cai-dat'].includes(m) ? m : '', i]; };
+const docHash = () => { const [, m = '', i = ''] = location.hash.split('/'); return [['xem', 'sua', 'chon', 'kiem', 'cai-dat'].includes(m) ? m : '', i]; };
 
 function ve() {
   if (man === 'xem' || man === 'sua') { if (!kho.duLieu) goc.innerHTML = '<p class="cho">Đang mở video…</p>'; else (man === 'xem' ? veXem : veSua)(goc, id); }
   else if (man === 'chon') veChon(goc);
+  else if (man === 'kiem') veKiem(goc);
   else if (man === 'cai-dat') veCaiDat(goc);
   else veKho(goc);
 }
@@ -37,10 +39,10 @@ async function lamMoi() {
   const nay = JSON.stringify([kho.duLieu && { ...kho.duLieu, gio: 0 }, kho.matMang, kho.loi, Math.floor(Date.now() / 60e3)]);
   if (nay === truoc) return;
   truoc = nay;
-  if (chuaCo || man === '' || man === 'xem' || man === 'chon') ve();
+  if (chuaCo || man === '' || man === 'xem' || man === 'chon' || man === 'kiem') ve();
 }
 
-goc.addEventListener('click', e => { if (man === '') bamKho(e, ve); else if (man === 'xem') bamXem(e, id, ve); else if (man === 'chon') bamChon(e, ve); else if (man === 'cai-dat') bamCaiDat(e); });
+goc.addEventListener('click', e => { if (man === '') bamKho(e, ve); else if (man === 'xem') bamXem(e, id, ve); else if (man === 'chon') bamChon(e, ve); else if (man === 'kiem') bamKiem(e, ve); else if (man === 'cai-dat') bamCaiDat(e); });
 goc.addEventListener('submit', e => { e.preventDefault(); if (man === 'sua') luuSua(goc, id); else if (man === 'chon') guiForm(goc, () => { if (man === 'chon') ve(); }); else guiCaiDat(goc); });
 anh.khiDoi(() => (man === 'xem' ? veNutLuu(id) : man === '' && veBar()));
 catMay.khiDoi(() => { if (man === 'cai-dat') veBanCat(); });

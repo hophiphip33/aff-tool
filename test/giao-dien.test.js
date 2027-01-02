@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { captionDay, chiaLuot, esc, ngayVN, sapHet, tenNgay } from '../web/js/tien-ich.js';
 import { kho } from '../web/js/kho.js';
 import { ruotChon } from '../web/js/man-chon.js';
+import { biKhoa, canKiem } from '../web/js/man-kiem.js';
 
 const MB = 1048576;
 test('chia lượt: tối đa 10 video và 150 MB, không sót', () => {
@@ -38,4 +39,10 @@ test('màn chọn sản phẩm: có video rồi thì ẩn, chọn làm lại th�
   assert.deepEqual(ve(sp('5', 'xong', 'Video ở trên Drive, chưa đăng được lên app')), ['5']);
   assert.deepEqual(ve(sp('5', 'xong')), []);
   assert.match(ruotChon(), /Không còn sản phẩm nào/);
+});
+test('khóa video chưa kiểm tra hoặc sai sản phẩm', () => {
+  const v = (maSP, doiChieu, lucDang = null) => ({ maSP, doiChieu, lucDang });
+  assert.deepEqual([v('1', null), v('1', 'sai'), v('1', 'dung'), v(null, null)].map(biKhoa), [true, true, false, false]);
+  assert.equal(canKiem([v('1', null), v('1', 'sai'), v('1', 'dung'), v('1', null, 5), v(null, null)]).length, 1);
+  assert.equal(canKiem([v('1', null), { ...v('2', null), canhBao: 'x' }])[0].maSP, '2'); // máy nghi ngờ thì xem trước
 });

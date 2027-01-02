@@ -114,8 +114,11 @@ test('đối chiếu ảnh sản phẩm với video', async () => {
   await goi('/api/them/xong/' + id, 'POST', {}, app);
   const v = async () => (await kho()).videos[0];
   assert.equal((await v()).soAnhSP, 0);
-  assert.equal((await goi('/api/video/' + id, 'PATCH', { doiChieu: 'dung' })).status, 404);
-  assert.equal((await tool('doi-chieu', 'POST', { tenFile: file, anh: [JPG, JPG] })).status, 200);
+  // chưa có ảnh vẫn kiểm tra được, ảnh gửi sau không làm mất kết quả
+  assert.equal((await (await goi('/api/video/' + id, 'PATCH', { doiChieu: 'dung' })).json()).doiChieu, 'dung');
+  await goi('/api/video/' + id, 'PATCH', { doiChieu: null });
+  assert.equal((await tool('doi-chieu', 'POST', { tenFile: file, anh: [JPG, JPG], canhBao: 'nghi lệch' })).status, 200);
+  assert.equal((await v()).canhBao, 'nghi lệch');
   assert.deepEqual([(await v()).soAnhSP, (await v()).doiChieu], [2, null]);
   assert.equal((await kho()).sanPham.find(s => s.ma === ma(1)).trangThai, 'xong'); // có video rồi thì rời màn chọn
   assert.equal((await goi(`/anh-dc/${id}/1`, 'GET')).status, 200);

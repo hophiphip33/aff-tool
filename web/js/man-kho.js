@@ -1,6 +1,7 @@
 // Màn 1: kho video.
 import { $, esc, bao, captionDay, chep, chiaLuot, gioVN, hoi, ngayVN, sapHet, tenNgay } from './tien-ich.js';
 import { kho, gioChuan, sua, taiKho, xoa } from './kho.js';
+import { biKhoa, canKiem } from './man-kiem.js';
 import * as anh from './luu-anh.js';
 import { boLoi, khungThem, moChon, veThem } from './them-video.js';
 
@@ -9,8 +10,9 @@ const chonTay = new Map(); // id -> true/false khi Hưng tự bấm; không có 
 const TAB = { chua: ['Chưa đăng', v => !v.lucDang], da: ['Đã đăng', v => v.lucDang], het: ['Tất cả', () => true] };
 
 const hien = () => kho.duLieu.videos.filter(TAB[tab][1]);
-const duocChon = v => chonTay.get(v.id) ?? (!v.lucTai && !v.lucDang && !(v.soAnhSP && v.doiChieu !== 'dung')); // chưa đối chiếu thì không chọn sẵn
+const duocChon = v => chonTay.get(v.id) ?? (!v.lucTai && !v.lucDang && !biKhoa(v)); // chưa kiểm tra thì không chọn sẵn
 const daChon = () => hien().filter(duocChon);
+const daMo = () => daChon().filter(v => !biKhoa(v)); // chỉ video đã kiểm tra mới được lưu; xóa thì video nào cũng được
 
 export function veKho(goc) {
   const { duLieu: d } = kho;
@@ -24,7 +26,7 @@ export function veKho(goc) {
   const nhom = Map.groupBy ? Map.groupBy(ds, v => ngayVN(v.lucLen)) : ds.reduce((m, v) => m.set(ngayVN(v.lucLen), [...(m.get(ngayVN(v.lucLen)) || []), v]), new Map());
   goc.innerHTML = dau() + khungThem() +
     `<div class="tabs" role="tablist">${Object.entries(TAB).map(([k, [ten, loc]]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${ten} ${d.videos.filter(loc).length}</button>`).join('')}</div>` +
-    loiSP(d) + nhac(d) + '<main class="ds">' +
+    loiKiem(d) + loiSP(d) + nhac(d) + '<main class="ds">' +
     (ds.length ? [...nhom].map(([ma, vs]) => {
       const het = vs.every(duocChon);
       return `<div class="day"><span>${tenNgay(ma, gio)} <small>${vs.length} video</small></span><button class="chu" data-ngay="${ma}">${het ? 'Bỏ chọn' : 'Chọn hết'}</button></div>` + vs.map(v => hang(v, gio)).join('');
@@ -35,6 +37,11 @@ export function veKho(goc) {
 }
 
 const dau = () => '<header class="top"><h1>App Up Video</h1><a class="chu" href="#/cai-dat">Cài đặt</a></header>';
+
+function loiKiem(d) {
+  const ds = canKiem(d.videos), n = ds.length, nghi = ds.filter(v => v.canhBao).length;
+  return n ? `<a class="loi-sp kiem-ngay" href="#/kiem"><b>Kiểm tra ${n} video trước khi đăng</b><span>${nghi ? `${nghi} video máy nghi ngờ` : 'Kiểm tra'} ›</span></a>` : '';
+}
 
 // Lối vào màn chọn sản phẩm; có sản phẩm mới hay đang làm thì ghi rõ.
 function loiSP(d) {
@@ -70,8 +77,8 @@ function dungLaiAnh(goc) {
 
 function hang(v, gio) {
   const het = sapHet(v, gio), chon = duocChon(v);
-  const dong = [gioVN(v.lucLen), v.lucDang ? '<span class="g">Đã đăng</span>' : v.lucTai ? '<span class="g">Đã tải</span>' : 'chưa tải', v.soAnhSP && (v.doiChieu === 'dung' ? '<span class="g">Đúng sản phẩm</span>' : `<span class="w">${v.doiChieu ? 'Sai sản phẩm' : 'Chưa đối chiếu'}</span>`), het && `<span class="w">${het}</span>`].filter(Boolean).join(' · ');
-  return `<div class="it"><button class="th" data-mo="${v.id}" tabindex="-1" aria-hidden="true">${v.coAnh ? `<img data-anh="${v.id}" src="/anh/${v.id}" alt="" loading="lazy" onerror="this.replaceWith('▶')">` : '▶'}</button><button class="mo" data-mo="${v.id}"><b>${esc(v.ten)}</b><small>${dong}</small></button>` +
+  const dong = [gioVN(v.lucLen), v.lucDang ? '<span class="g">Đã đăng</span>' : v.lucTai ? '<span class="g">Đã tải</span>' : 'chưa tải', v.maSP && (v.doiChieu === 'dung' ? '<span class="g">Đúng sản phẩm</span>' : `<span class="w">${v.doiChieu ? 'Sai sản phẩm' : v.canhBao ? 'Máy nghi sai sản phẩm' : 'Chưa kiểm tra'}</span>`), het && `<span class="w">${het}</span>`].filter(Boolean).join(' · ');
+  return `<div class="it${v.soAnhSP ? ' cap2' : ''}">${v.soAnhSP ? `<button class="th sp-that" data-mo="${v.id}" tabindex="-1" aria-hidden="true"><img src="/anh-dc/${v.id}/0" alt="" loading="lazy" onerror="this.remove()"></button>` : ''}<button class="th" data-mo="${v.id}" tabindex="-1" aria-hidden="true">${v.coAnh ? `<img data-anh="${v.id}" src="/anh/${v.id}" alt="" loading="lazy" onerror="this.replaceWith('▶')">` : '▶'}</button><button class="mo" data-mo="${v.id}"><b>${esc(v.ten)}</b><small>${dong}</small></button>` +
     `<div class="nhanh">${v.link ? `<a class="chu" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Mở TikTok</a>` : ''}<button class="chu" data-cap="${v.id}">Chép caption</button></div>` +
     `<button class="ck" role="checkbox" aria-checked="${chon}" aria-label="Chọn ${esc(v.ten)}" data-chon="${v.id}"><i>${chon ? '✓' : ''}</i></button></div>`;
 }
@@ -79,7 +86,7 @@ function hang(v, gio) {
 /* ---------- lưu theo lượt ---------- */
 let hen;
 function chuanBi() {
-  const luot = chiaLuot(daChon());
+  const luot = chiaLuot(daMo());
   clearTimeout(hen);
   // Chờ một nhịp để Hưng chọn xong rồi mới tải, đỡ tốn mạng.
   hen = setTimeout(() => anh.canCo(luot[0] || []), 500);
@@ -90,9 +97,9 @@ export const dungTaiKho = () => clearTimeout(hen);
 export function veBar() {
   const bar = $('#bar');
   if (!bar) return;
-  const chon = daChon(), luot = chiaLuot(chon), nay = luot[0], khoa = [dangXoa, ...chon.map(v => v.id)].join();
-  bar.hidden = !nay;
-  if (!nay) return;
+  const chon = daChon(), luot = chiaLuot(chon.filter(v => !biKhoa(v))), nay = luot[0] || [], chan = chon.filter(biKhoa).length, khoa = [dangXoa, ...chon.map(v => v.id)].join();
+  bar.hidden = !chon.length;
+  if (!chon.length) return;
   const t = anh.trangThai(nay), n = nay.length, chay = $('.day-len', bar);
   // Đang tải thì chỉ nhích thanh, không dựng lại nút.
   if (chay && !t.xong && !t.hong && bar.dataset.n === khoa) {
@@ -102,15 +109,16 @@ export function veBar() {
   }
   bar.dataset.n = khoa;
   const nutXoa = `<button class="btn l do" data-viec="xoa" aria-label="Xóa ${chon.length} video đã chọn" ${dangLuu || dangXoa ? 'disabled' : ''}>${dangXoa ? 'Đang xóa' : `Xóa ${chon.length}`}</button>`;
-  bar.firstElementChild.innerHTML = '<div class="doi">' + (t.hong && !dangLuu
+  bar.firstElementChild.innerHTML = '<div class="doi">' + (!n ? '<a class="btn" href="#/kiem">Kiểm tra trước khi lưu</a>' : t.hong && !dangLuu
     ? '<button class="btn" data-viec="thu-lai">Tải bị lỗi, bấm để thử lại</button>'
     : t.xong ? `<button class="btn" data-viec="luu" ${dangLuu || dangXoa ? 'disabled' : ''}>Lưu ${n} video vào Ảnh</button>`
       : `<button class="btn" disabled><span class="day-len" style="width:${(t.phan * 100).toFixed(1)}%"></span><span class="ruot">Đang chuẩn bị ${n} video, ${Math.floor(t.phan * 100)}%</span></button>`) + nutXoa + '</div>' +
+    (n && chan ? `<small>${chan} video chưa kiểm tra hoặc sai sẽ không được lưu</small>` : '') +
     (luot.length + luotXong > 1 ? `<small>Lượt ${luotXong + 1} trong ${luotXong + luot.length}</small>` : '');
 }
 
 async function luuLuot(veLai) {
-  const nay = chiaLuot(daChon())[0];
+  const nay = chiaLuot(daMo())[0];
   if (!nay || dangLuu) return;
   dangLuu = true;
   try {
@@ -120,7 +128,7 @@ async function luuLuot(veLai) {
       chonTay.set(v.id, false);
       return sua(v.id, { daTai: true }).catch(() => { hong++; });
     }));
-    luotXong = chiaLuot(daChon()).length ? luotXong + 1 : 0;
+    luotXong = chiaLuot(daMo()).length ? luotXong + 1 : 0;
     bao(`Đã lưu ${nay.length} video`);
     dangLuu = false; veLai();
     await ghi;

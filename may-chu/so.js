@@ -1,7 +1,7 @@
 // Sổ dữ liệu (D1): mỗi video một dòng, cộng bảng cài đặt.
 import { CAI_DAT_GOC, NHO_TRUNG } from './cau-hinh.js';
 import { BANG_SP } from './san-pham.js';
-import { BANG_DC } from './doi-chieu.js';
+import { BANG_DC, themCot } from './doi-chieu.js';
 
 const BANG = [
   `CREATE TABLE IF NOT EXISTS video (
@@ -15,7 +15,7 @@ const BANG = [
 ];
 let sanSang;
 export function moSo(db) {
-  sanSang ??= db.batch(BANG.map(s => db.prepare(s))).catch(e => { sanSang = null; throw e; });
+  sanSang ??= db.batch(BANG.map(s => db.prepare(s))).then(() => themCot(db)).catch(e => { sanSang = null; throw e; });
   return sanSang;
 }
 export const dongSo = () => { sanSang = null; }; // cho test

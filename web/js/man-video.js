@@ -1,10 +1,19 @@
 // Màn 2 (xem và đăng), màn 3 (sửa), màn 4 (xác nhận xóa).
 import { $, esc, bao, captionDay, chep, hoi, lucNao, sapHet } from './tien-ich.js';
 import { chonSP, gioChuan, kho, sua, tim, xoa } from './kho.js';
+import { biKhoa } from './man-kiem.js';
 import * as anh from './luu-anh.js';
 
 const KHONG_CON = '<header class="top"><a class="chu" href="#/">‹ Kho video</a></header><div class="trong"><b>Video này không còn</b>Có thể đã hết hạn hoặc vừa bị xóa.</div>';
 let dangLuu = false;
+
+// Ảnh sản phẩm thật, bấm để xem ảnh khác. Chưa có ảnh thì trả rỗng.
+export const anhThat = v => (v.soAnhSP ? `<button class="that" data-viec="doi-anh" data-i="0" aria-label="Ảnh sản phẩm, bấm để xem ảnh khác"><img src="/anh-dc/${v.id}/0" alt="Ảnh sản phẩm thật"><small>Sản phẩm thật${v.soAnhSP > 1 ? ` 1/${v.soAnhSP}, bấm đổi ảnh` : ''}</small></button>` : '');
+export function doiAnh(e, v) {
+  const b = e.target.closest('.that'), i = (Number(b.dataset.i) + 1) % v.soAnhSP;
+  b.dataset.i = i; $('img', b).src = `/anh-dc/${v.id}/${i}`;
+  if (v.soAnhSP > 1) $('small', b).textContent = `Sản phẩm thật ${i + 1}/${v.soAnhSP}, bấm đổi ảnh`;
+}
 
 export function veXem(goc, id) {
   const v = tim(id);
@@ -13,7 +22,7 @@ export function veXem(goc, id) {
   if (goc.querySelector('video')?.dataset.id !== id) {
     const nguon = anh.nguonPhat(id);
     goc.innerHTML = `<header class="top"><a class="chu" href="#/">‹ Kho video</a><a class="chu" href="#/sua/${id}">Sửa</a></header>
-      <main class="xem"><div class="${v.soAnhSP ? 'canh' : ''}">${v.soAnhSP ? `<button class="that" data-viec="doi-anh" data-i="0" aria-label="Ảnh sản phẩm, bấm để xem ảnh khác"><img src="/anh-dc/${id}/0" alt="Ảnh sản phẩm thật"><small>Sản phẩm thật${v.soAnhSP > 1 ? ` 1/${v.soAnhSP}` : ''}</small></button>` : ''}<video data-id="${id}" ${nguon && `src="${nguon}"`} ${v.coAnh ? `poster="/anh/${id}"` : ''} controls playsinline preload="metadata"></video></div><div id="duoi"></div></main>`;
+      <main class="xem"><div class="${v.soAnhSP ? 'canh' : ''}">${anhThat(v)}<video data-id="${id}" ${nguon && `src="${nguon}"`} ${v.coAnh ? `poster="/anh/${id}"` : ''} controls playsinline preload="metadata"></video></div><div id="duoi"></div></main>`;
     const phim = $('video', goc);
     phim.addEventListener('error', () => { if (phim.src.startsWith('blob:')) phim.src = '/video/' + id; });
   }
@@ -22,7 +31,7 @@ export function veXem(goc, id) {
     <div class="tt">${v.lucTai ? '<span class="g">Đã tải</span><button class="chu" data-viec="bo-tai">Bỏ dấu đã tải</button>' : '<span>Chưa tải</span>'}${v.lucDang ? `<span class="g">Đã đăng ${lucNao(v.lucDang, gioChuan())}</span>` : ''}${het ? `<span class="w">${het}</span>` : ''}</div>
     <div class="cap">${esc(captionDay(v)) || 'Chưa có caption'}</div>
     <div class="two"><button class="btn" id="luu" data-viec="luu"></button><button class="btn" data-viec="caption">Chép caption</button></div>
-    ${v.link ? `<div class="two"><a class="btn l" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Mở TikTok</a><button class="btn l" data-viec="link">Chép link</button></div>` : ''}
+    ${v.link ? `<div class="two"><a class="btn l" href="${esc(v.link)}" target="_blank" rel="noopener noreferrer">Mở TikTok</a><button class="btn l" data-viec="link" ${biKhoa(v) ? 'disabled' : ''}>Chép link</button></div>` : ''}
     <div class="two"><button class="btn k" data-viec="dang">${v.lucDang ? 'Bỏ dấu đã đăng' : 'Đã đăng'}</button><button class="btn l do" data-viec="xoa">Xóa</button></div>`;
   anh.canXem(v);
   veNutLuu(id);
@@ -30,13 +39,13 @@ export function veXem(goc, id) {
 
 // Người dùng tự nhìn ảnh thật và video rồi quyết.
 function khungDoiChieu(v) {
-  if (!v.soAnhSP) return '';
+  if (!v.maSP && !v.soAnhSP) return '';
   if (v.doiChieu) return `<div class="tt"><span class="${v.doiChieu === 'dung' ? 'g' : 'w'}">${v.doiChieu === 'dung' ? 'Đã đối chiếu: đúng sản phẩm' : 'Đã đối chiếu: sai sản phẩm'}</span><button class="chu" data-viec="dc-lai">Đối chiếu lại</button></div>`;
-  return `<section class="dc"><b>Video có đúng sản phẩm không?</b><p>So kiểu dáng, màu, chữ và hình in, túi, khóa, cổ áo.</p>
+  return `<section class="dc"><b>Video có đúng sản phẩm không?</b><p>${v.canhBao ? `<span class="w">Máy thấy nghi ngờ: ${esc(v.canhBao)}</span><br>` : ''}So kiểu dáng, màu, chữ và hình in, túi, khóa, cổ áo. Bấm “Đúng sản phẩm” thì mới lưu được.</p>
     <div class="two"><button class="btn" data-viec="dc-dung">Đúng sản phẩm</button><button class="btn l do" data-viec="dc-sai">Sai sản phẩm</button></div></section>`;
 }
 
-async function baoSai(v, veLai) {
+export async function baoSai(v, veLai) {
   const s = (kho.duLieu.sanPham || []).find(x => x.ma === v.maSP), lam = s && ['moi', 'loi', 'xong'].includes(s.trangThai);
   await sua(v.id, { doiChieu: 'sai' });
   veLai();
@@ -51,6 +60,7 @@ export function veNutLuu(id) {
   if (!b || !v) return;
   const phim = $('video');
   if (phim && !phim.getAttribute('src')) { const s = anh.nguonPhat(id); if (s) phim.src = s; }
+  if (biKhoa(v)) { b.disabled = true; b.textContent = v.doiChieu === 'sai' ? 'Sai sản phẩm, không lưu' : 'Kiểm tra trước khi lưu'; return; }
   const t = anh.trangThai([v]);
   b.disabled = dangLuu || !(t.xong || t.hong);
   b.innerHTML = t.xong ? 'Lưu vào Ảnh' : t.hong ? 'Tải lỗi, thử lại' : `<span class="day-len" style="width:${(t.phan * 100).toFixed(1)}%"></span><span class="ruot">Đang tải ${Math.floor(t.phan * 100)}%</span>`;
@@ -61,15 +71,13 @@ export async function bamXem(e, id, veLai) {
   if (!viec || !v) return;
   try {
     if (viec === 'doi-anh') {
-      const b = e.target.closest('.that'), i = (Number(b.dataset.i) + 1) % v.soAnhSP;
-      b.dataset.i = i; $('img', b).src = `/anh-dc/${id}/${i}`;
-      if (v.soAnhSP > 1) $('small', b).textContent = `Sản phẩm thật ${i + 1}/${v.soAnhSP}`;
-      return;
+      return doiAnh(e, v);
     }
     if (viec === 'dc-dung') { await sua(id, { doiChieu: 'dung' }); bao('Đã ghi là đúng sản phẩm'); }
     else if (viec === 'dc-lai') await sua(id, { doiChieu: null });
     else if (viec === 'dc-sai') await baoSai(v, veLai);
     else if (viec === 'luu') {
+      if (biKhoa(v)) return;
       if (anh.trangThai([v]).hong) return anh.thuLai();
       if (dangLuu) return;
       dangLuu = true;

@@ -12,6 +12,8 @@
 - v9 (31/12, đã đưa lên web): món đã có video ẩn khỏi màn Chọn sản phẩm; ô dán link sản phẩm TikTok (`may-chu/doc-link.js`, `POST /api/san-pham-link`), tool gửi bù tên và ảnh qua `POST /api/tool/thong-tin/<mã>`.
 - v10 (31/12, đã đưa lên web): nút Xoá ở màn Chọn sản phẩm (`DELETE /api/san-pham/<mã>`, trạng thái `an`). Món đã xoá không hiện lại khi tìm lần sau, dán link thì làm được. Món đang làm thì không xoá được.
 - v11 (31/12, đã đưa lên web): kho video chuyển từ KV (900 MB) sang Durable Objects (4,5 GB, miễn phí, không cần thẻ), xoá video là trả chỗ ngay. 58 test đạt, đã thử bằng `wrangler dev`.
+- v13 (CHƯA đưa lên web): món đã có video tự rời màn Chọn sản phẩm.
+- v14 (02/01/2027, CHƯA đưa lên web): màn Kiểm tra `#/kiem` (`web/js/man-kiem.js`): ảnh sản phẩm thật cạnh video, nút Sai / Để sau / Đúng. Video có mã sản phẩm phải bấm "Đúng" mới lưu được. Tool gửi kèm `canhBao` khi máy nghi sai, video đó đứng đầu hàng. 59 test đạt, đã bấm thử trên `wrangler dev` với video thật.
 - Đã bỏ: Google, R2 (đòi thẻ), mã chung.
 
 ## Nghiệm thu

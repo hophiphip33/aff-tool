@@ -83,7 +83,7 @@ async function dinhTuyen(req, env, ctx) {
 const raNgoai = (v, x) => ({
   id: v.id, tenFile: v.ten_file, ten: v.ten, caption: v.caption, hashtag: v.hashtag, link: linkSP(v.ma_sp),
   co: v.dung_luong, coAnh: !!v.co_anh, lucLen: v.luc_len, hetHan: v.het_han, lucTai: v.luc_tai, lucDang: v.luc_dang,
-  maSP: v.ma_sp, soAnhSP: x?.so_anh || 0, doiChieu: x?.ket_qua || null,
+  maSP: v.ma_sp, soAnhSP: x?.so_anh || 0, doiChieu: x?.ket_qua || null, canhBao: x?.canh_bao || '',
 });
 
 async function xemKho(db, gio) {
@@ -102,8 +102,8 @@ async function suaMot(req, db, id, gio) {
   const v = await phaiCo(db, id, gio);
   if ('doiChieu' in o) {
     if (!['dung', 'sai', null].includes(o.doiChieu)) throw new Loi(400, 'Dữ liệu gửi lên không đúng');
-    if (!await dc.tim(db, v.ten_file)) throw new Loi(404, 'Video này không có ảnh sản phẩm để đối chiếu');
-    await dc.ghiKetQua(db, v.ten_file, o.doiChieu);
+    if (!v.ma_sp && !await dc.tim(db, v.ten_file)) throw new Loi(404, 'Video này không gắn với sản phẩm nào');
+    await dc.ghiKetQua(db, v.ten_file, o.doiChieu, gio);
     return raNgoai(v, await dc.tim(db, v.ten_file));
   }
   const doi = {};
@@ -191,7 +191,7 @@ async function tool(req, env, p, url, gio) {
     const anh = o.anh.map(docAnh), maAnh = crypto.randomUUID();
     if (anh.some(a => !a)) throw new Loi(400, 'Ảnh không hợp lệ');
     await Promise.all(anh.map((a, i) => catKho(env.KHO, dc.khoaAnhDC(maAnh, i), a, { expirationTtl: 5 * 86400 })));
-    await dc.them(db, file, maAnh, anh.length, gio);
+    await dc.them(db, file, maAnh, anh.length, gio, chu(o.canhBao || '', 300));
     await sp.daCoVideo(db, file.split('_')[0], gio);
     return json({ xong: true });
   }
