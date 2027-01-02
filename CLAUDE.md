@@ -522,6 +522,8 @@ Tự động hóa: tìm sản phẩm quần áo "win" trên Kalodata, rồi cho 
   - Tool từng tự chọn tờ hướng dẫn giặt làm ảnh sản phẩm: đã thêm `auto.is_chart`. Vẫn nên xem ảnh và ghi mô tả trước khi chạy.
   - Không chạy song song `test_hang_loat` với `test_tu_dong` (chung `cache/catghep`).
 
+- **02/01/2027: nghi gắn sai sản phẩm thì CẢNH BÁO trên app, không tự chặn** (người dùng chốt). Code `core/kiem_tra.py`, màn Kiểm tra `#/kiem` trên web. Chi tiết ở `BAN_GIAO.md`.
+
 ## Việc tiếp theo
 1. ~~Kiểm tra key~~: XONG.
 2. ~~Tìm mã danh mục~~: XONG. **Giày dép và phụ kiện trẻ em (tìm 01/12, 4 lần tra tốn 0,4 credit, còn 13,48):**

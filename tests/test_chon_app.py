@@ -43,7 +43,7 @@ class ChonApp(unittest.TestCase):
         with mock.patch.multiple(cc, prepare=lambda v: "j", finished_before=lambda v: None, load_job=lambda n: job, save_job=lambda j: None,
                                  server_ready=lambda: True, video_of=lambda j: Path("v.mp4"), log_exception=mock.Mock()), \
                 mock.patch.object(cc.cl, "one", lambda *a: next(it)), mock.patch.object(cc.cl, "say"), \
-                mock.patch.object(cc.cl, "restart_server", lambda: True), \
+                mock.patch.object(cc.cl, "restart_server", lambda: True), mock.patch.object(cc.cl, "wait_net", lambda: None), \
                 mock.patch.object(cc.auto, "post_to_app", return_value=post) as up, \
                 mock.patch.object(ca, "has_video", return_value=co_video), \
                 mock.patch.object(ca, "report") as rep:

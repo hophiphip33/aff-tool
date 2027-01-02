@@ -125,14 +125,28 @@ def report(ma: str, status: str, note: str = "") -> None:
     call(f"bao-lai/{ma}", {"may": MAY, "trangThai": status, "ghiChu": note[:300]})
 
 
-def post_compare(job: dict, video: Path) -> int:
-    """Gửi đúng các ảnh sản phẩm đã dùng để làm video, cho bước đối chiếu trên app. Trả về số ảnh."""
+def compare_pictures(job: dict) -> list[str]:
+    """Tối đa 4 ảnh base64: ảnh đã dùng làm video, ảnh bìa trên TikTok, rồi góc khác.
+    Luôn có ảnh bìa: tool mà chọn nhầm ảnh thì người dùng vẫn thấy sản phẩm thật."""
     from core.jobs import job_path
-    used = job.get("tu_dong") or {}
-    names = [n for n in [used.get("anh"), *(used.get("anh_them") or [])] if n][:4]
-    if not names or not enabled():
+    used, folder = job.get("tu_dong") or {}, job_path(job) / "san_pham"
+    names = [n for n in [used.get("anh"), *(used.get("anh_them") or [])] if n]
+    from core.auto import is_chart                 # bảng size thì không so được gì
+    real = [n for n in names if not ((folder / n).is_file() and is_chart(folder / n))]
+    pics = [p for p in (jpg(folder / n, 900) for n in real[:4]) if p]
+    url = (job.get("san_pham") or {}).get("master_image_url")
+    cover = jpg(url, 900) if url else ""
+    if not cover:
+        first = next((p for p in sorted(folder.glob("0?.jpg")) if p.name not in names and not is_chart(p)), None)
+        cover = jpg(first, 900) if first else ""
+    return (pics[:1] + [cover] * bool(cover and cover not in pics) + pics[1:])[:4]
+
+
+def post_compare(job: dict, video: Path, warn: str = "") -> int:
+    """Gửi ảnh sản phẩm thật (và lời cảnh báo của máy) cho màn Kiểm tra trên app. Trả về số ảnh."""
+    if not enabled():
         return 0
-    pics = [p for p in (jpg(job_path(job) / "san_pham" / n, 900) for n in names) if p]
+    pics = compare_pictures(job)
     if pics:
-        call("doi-chieu", {"tenFile": video.name, "anh": pics})
+        call("doi-chieu", {"tenFile": video.name, "anh": pics, "canhBao": warn[:300]})
     return len(pics)

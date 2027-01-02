@@ -750,15 +750,23 @@ def post_to_app(job: dict, dest: Path) -> str:
     base = av.app_url(load_config())
     if not base or job.get("du_lieu_gia"):
         return ""
+    warn = ""
+    try:                                        # 02/01: thấy khác thì CẢNH BÁO, người dùng tự kiểm tra trên app
+        from core import kiem_tra
+        warn = ". ".join(x for x in (kiem_tra.check_video(job, dest), kiem_tra.picture_warning(job)) if x)
+    except Exception as e:
+        log_exception("kiem_tra", e)
+        warn = "Máy chưa tự kiểm tra được video này, xem kỹ"
     try:
         kq = av.upload(dest, short_description(job), base)
         note = ""
         try:                                    # 30/12: ảnh sản phẩm để đối chiếu với video ngay trên app
             from core.chon_app import post_compare
-            note = " (kèm ảnh để đối chiếu)" if post_compare(job, dest) else ""
+            note = " (kèm ảnh để đối chiếu)" if post_compare(job, dest, warn) else ""
         except Exception as e:
             log_exception("doi_chieu", e)
             note = f" (chưa gửi được ảnh đối chiếu: {e})"
+        note += f" ⚠️ {warn}" if warn else ""
         return f"📱 {'Đã đăng lên' if kq == 'moi' else 'Đã có sẵn trên'} app: {base}{note}"
     except Exception as e:
         log_exception("app_video", e)

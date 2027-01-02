@@ -75,3 +75,9 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - Đã đăng đủ 50 món chưa làm lên app (34 quần áo, 11 giày dép, 5 mũ). Credit Kalodata còn 8,24.
 - `post_products` trả về số đã GỬI, không phải số hiện trên app: món người dùng từng bấm Xoá thì web không hiện lại. Phải đếm lại qua `/api/kho`.
 - Tool từng lấy bảng size làm ảnh sản phẩm, ra 3 video sai: `1739014617258886349`, `1737833296952591840`, `1738465926490063878`. Đã sửa `auto.is_chart`. Áo len `…886349` đã có ảnh và mô tả đúng trong `job.tu_dong`, chờ người dùng bấm Sai rồi chọn làm lại. Hai món kia nhái Paris Saint-Germain và Givenchy: không làm lại.
+
+## 02/01/2027: nghi gắn sai sản phẩm thì cảnh báo
+- Người dùng bị TikTok phạt vì 1 video gắn sai sản phẩm. Người dùng chốt: máy thấy khác thì CẢNH BÁO để họ tự kiểm tra, KHÔNG tự chặn.
+- `core/kiem_tra.py` chạy trong `auto.post_to_app`: so mã ở tên file, so khung đầu video với ảnh treo của chính món và 60 món gần nhất, báo khi ảnh dùng làm video giống bảng size. Giới hạn: không tự biết ảnh treo có giống sản phẩm thật không, phần đó người dùng nhìn trên app.
+- `chon_app.compare_pictures`: ảnh gửi lên app luôn có ảnh bìa TikTok, bỏ bảng size.
+- Web v13 + v14 CHƯA đưa lên, chờ người dùng đồng ý. Đưa lên rồi thì gửi lại ảnh đối chiếu cho các video đang có trên app.
