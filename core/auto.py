@@ -134,7 +134,34 @@ def is_chart(path: Path) -> bool:
     bg = img[key == np.bincount(key.ravel()).argmax()].mean(0)
     fg = (np.abs(img.astype(int) - bg).max(2) > 22).astype(np.uint8)
     n, _, st, _ = cv2.connectedComponentsWithStats(fg)
-    return fg.mean() < 0.5 and (n < 2 or st[1:, 4].max() / fg.size < 0.05)
+    if fg.mean() >= 0.5:
+        return False
+    if n < 2 or st[1:, 4].max() / fg.size < 0.05:
+        return True
+    thin = cv2.subtract(fg, cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)))
+    if grid_lines(thin, (150, 1)) >= 3 and grid_lines(thin, (1, 100)) >= 2:     # bảng kẻ ô
+        return True
+    # Bảng có ô màu hoặc khung kẻ: không có mảng đặc nào to, mà lại nhiều chữ
+    if cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((41, 41), np.uint8)).mean() >= 0.06:
+        return False
+    return letter_count(path) >= 50
+
+
+def grid_lines(fg: np.ndarray, size: tuple[int, int]) -> int:
+    """Số đường kẻ mảnh, thẳng, dài ít nhất bằng size (rộng, cao)."""
+    st = cv2.connectedComponentsWithStats(cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones(size[::-1], np.uint8)))[2][1:]
+    return int((np.minimum(st[:, 2], st[:, 3]) <= 6).sum())
+
+
+def letter_count(path: Path) -> int:
+    """Số mảng nhỏ cỡ chữ cái trong ảnh."""
+    g = cv2.resize(cv2.imdecode(np.fromfile(str(path), np.uint8), 0), (800, 800))
+    best = 0
+    for kind in (cv2.THRESH_BINARY, cv2.THRESH_BINARY_INV):
+        st = cv2.connectedComponentsWithStats(cv2.adaptiveThreshold(g, 255, cv2.ADAPTIVE_THRESH_MEAN_C, kind, 31, 12))[2]
+        w, h, area = st[:, 2], st[:, 3], st[:, 4]
+        best = max(best, int(((h > 7) & (h < 40) & (w > 2) & (w < 45) & (area > 12)).sum()))
+    return best
 
 
 def pick_product_image(job: dict) -> Path | None:

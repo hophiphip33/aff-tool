@@ -21,6 +21,33 @@ class TestBoBangSize(unittest.TestCase):
                 self.assertEqual(is_chart(Path(d) / name), kq)
 
 
+    def test_bang_co_dong_tieu_de_den(self):
+        import cv2, numpy as np, tempfile
+        from core.auto import is_chart
+        bang = np.full((800, 800, 3), 255, np.uint8)
+        bang[300:380, 20:780] = 0
+        cv2.putText(bang, "SIZE WEIGHT HEIGHT", (60, 355), 0, 1.4, (255, 255, 255), 3)
+        for k, y in enumerate((440, 520, 600)):
+            bang[y + 25:y + 29, 20:780] = 0
+            cv2.putText(bang, "M 43kg-55kg 160-170cm", (40, y), 0, 1.2, (0, 0, 0), 2)
+        with tempfile.TemporaryDirectory() as d:
+            cv2.imencode(".jpg", bang)[1].tofile(f"{d}/bang.jpg")
+            self.assertTrue(is_chart(Path(d) / "bang.jpg"))
+
+    def test_bang_ke_o_manh(self):
+        import cv2, numpy as np, tempfile
+        from core.auto import is_chart
+        bang = np.full((600, 600, 3), 255, np.uint8)
+        for v in (100, 220, 340, 460):
+            bang[v:v + 6, 20:580] = 150
+        for v in (20, 200, 380, 574):
+            bang[100:466, v:v + 6] = 150
+        cv2.putText(bang, "M 40-53", (40, 180), 0, 1, (150, 150, 150), 2)
+        with tempfile.TemporaryDirectory() as d:
+            cv2.imencode(".jpg", bang)[1].tofile(f"{d}/bang.jpg")
+            self.assertTrue(is_chart(Path(d) / "bang.jpg"))
+
+
 class TestCoSanPham(unittest.TestCase):
     def test_doan_co(self):
         self.assertEqual(size_hint("Áo khoác gió 2 mặt hình in 3D sắc nét"), SIZE_ADULT)

@@ -70,3 +70,8 @@ Mỗi lần bắt đầu làm: chạy `dong_bo_ngay.bat` trước. Làm xong: c�
 - CHƯA đưa lên web: bản web cho món đã có video tự rời màn chọn (đã viết, test đạt 58/58), chờ người dùng đồng ý.
 - 11 món bị giữ lại (hiện "lỗi" kèm lý do trên app): 8 món nghi nhái thương hiệu, 3 món Kalodata chỉ có ảnh phiếu bảo hành.
 - Bài học: ảnh bìa nhỏ không đọc được chữ. Trước khi đăng app phải phóng to món có thêu/in chữ để bắt hàng nhái (Versace, Dsquared2, Paris Saint-Germain, Hydrogen, Karl Lagerfeld, Burberry).
+
+## 02/01/2027: 50 món mới trên app, lỗi bảng size
+- Đã đăng đủ 50 món chưa làm lên app (34 quần áo, 11 giày dép, 5 mũ). Credit Kalodata còn 8,24.
+- `post_products` trả về số đã GỬI, không phải số hiện trên app: món người dùng từng bấm Xoá thì web không hiện lại. Phải đếm lại qua `/api/kho`.
+- Tool từng lấy bảng size làm ảnh sản phẩm, ra 3 video sai: `1739014617258886349`, `1737833296952591840`, `1738465926490063878`. Đã sửa `auto.is_chart`. Áo len `…886349` đã có ảnh và mô tả đúng trong `job.tu_dong`, chờ người dùng bấm Sai rồi chọn làm lại. Hai món kia nhái Paris Saint-Germain và Givenchy: không làm lại.
